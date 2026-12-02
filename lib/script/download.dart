@@ -45,7 +45,7 @@ class Download{
         final String url = html.Url.createObjectUrlFromBlob(blob);
         html.AnchorElement(href: url)
         
-        ..setAttribute('download', '${personagem.nomePersonagem} NP: ${personagem.np}, ${DateTime.now()}.zip')
+        ..setAttribute('download', '${personagem.nomePersonagem} NP: ${personagem.npAtual}, ${DateTime.now()}.zip')
         ..click();
 
         // Libera a URL

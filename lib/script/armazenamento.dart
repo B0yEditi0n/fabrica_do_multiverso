@@ -40,6 +40,7 @@ class Armazenamento {
   static bool _emBranco(Ficha ficha) {
     return ficha.nomePersonagem.trim().isEmpty &&
         ficha.complicacoes.isEmpty &&
+        ficha.progressao.registros.isEmpty &&
         ficha.poderes.poderesLista.isEmpty &&
         ficha.resumoPontos()["total"] == 0;
   }

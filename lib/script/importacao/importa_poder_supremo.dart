@@ -372,6 +372,18 @@ class PoderSupremo {
         for (var comp in _lista(c["complications"]))
           {"titulo": _texto(comp["title"]), "desc": _texto(comp["description"])}
       ],
+      // Diário de Progressão (journals): PP ganhos viram XP da sessão
+      "progressao": [
+        for (var j in _lista(c["journals"]))
+          {
+            "titulo": _texto(j["title"]),
+            "data": _texto(j["date"]),
+            "descricao": _texto(j["description"]),
+            "ativo": j["active"] != false,
+            "pp": _inteiro(j["powerPoints"]),
+            "np": _inteiro(j["powerLevel"]),
+          }
+      ],
     };
 
     return ResultadoImportacao(ficha, _avisos, _imagem(c["gallery"]));

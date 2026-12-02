@@ -71,7 +71,7 @@ class Vantagem {
     if (!graduado) return 1;
     Map? doCatalogo = _catalogo?.cast<Map?>().firstWhere(
         (v) => v!["id"] == id, orElse: () => null);
-    if (doCatalogo?["limite_meio_np"] == true) return personagem.np ~/ 2;
+    if (doCatalogo?["limite_meio_np"] == true) return personagem.npAtual ~/ 2;
     int teto = doCatalogo != null ? (doCatalogo["limite"] ?? 0) : limite;
     return teto > 0 ? teto : null;
   }

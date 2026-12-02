@@ -84,7 +84,7 @@ class Printer {
   /// "NP 11 (162 / 165 pontos)"
   static String linhaNp() {
     Map<String, int> r = personagem.resumoPontos();
-    return 'NP ${personagem.np} (${r["total"]} / ${r["disponivel"]} pontos)';
+    return 'NP ${personagem.npAtual} (${r["total"]} / ${r["disponivel"]} pontos)';
   }
 
   /// "Habilidades 62 + Defesas 27 + Vantagens 9 + Poderes 36 + Perícias 28 : 162 pontos"

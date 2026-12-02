@@ -11,14 +11,15 @@ import 'package:fabrica_do_multiverso/script/habilidades/lib_habilidades.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_pacoteEfeitos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_custos.dart';
+import 'package:fabrica_do_multiverso/script/progressao/lib_progressao.dart';
 
 
 //# Classe de Validação de NP
 class ValidaNpPersonagem {
   List logErros = [];
 
-  // Sempre lê o NP atual da ficha (antes ficava preso ao valor da criação)
-  int get np => personagem.np;
+  // Sempre lê o NP atual da ficha: NP inicial + NP ganho na Progressão
+  int get np => personagem.npAtual;
 
   List _efeitos() {
     List logEfeitos = [];
@@ -212,7 +213,7 @@ class ValidaNpPersonagem {
           id: Lista com o id das Defesas
         }]
     */
-    int np = personagem.np;
+    int np = personagem.npAtual;
 
     List defesas = personagem.defesas.listaDefesas;
     List logDefesas = [];
@@ -288,7 +289,7 @@ class ValidaNpPersonagem {
           id: List com o id da perícia 
         }]
     */
-    int np = personagem.np;
+    int np = personagem.npAtual;
 
     // Ignorar Pericias ofensiva, isso deve ir apenas para efeito
     List pericias = personagem.pericias.ListaPercias;
@@ -1241,6 +1242,8 @@ class Ficha {
   ManipulaPericias pericias = ManipulaPericias();
   ManipulaVantagens vantagens = ManipulaVantagens();
   List complicacoes = [];
+  // Diário de sessões: XP (PP) e NP ganhos ao fim de cada sessão
+  ManipulaProgressao progressao = ManipulaProgressao();
 
   // Menu Ofensiva: ataque desarmado (Força) na Ofensiva do PDF e no limite de NP
   bool incluirDesarmado = true;
@@ -1251,6 +1254,10 @@ class Ficha {
 
   // Pontos de poder recebidos por nível de poder
   static const int pontosPorNp = 15;
+
+  /// NP em vigor: o NP inicial (campo da tela inicial) mais o NP ganho nas
+  /// sessões ativas da Progressão. É o NP usado nos limites da validação.
+  int get npAtual => np + progressao.npGanhos();
 
   Future<int> init() async {
     await pericias.init();
@@ -1297,7 +1304,10 @@ class Ficha {
     }
 
     int total = hab + def + per + van + pod;
-    int disponivel = np * pontosPorNp;
+    // O NP ganho na Progressão não concede pontos: só o XP (PP) das sessões
+    int base = np * pontosPorNp;
+    int progressaoPP = progressao.ppGanhos();
+    int disponivel = base + progressaoPP;
     return {
       "habilidades": hab,
       "defesas": def,
@@ -1305,6 +1315,8 @@ class Ficha {
       "vantagens": van,
       "poderes": pod,
       "total": total,
+      "disponivelBase": base,
+      "progressao": progressaoPP,
       "disponivel": disponivel,
       "restante": disponivel - total,
       "equipamentoUsado": poderes.pontosEquipamento(),
@@ -1325,6 +1337,8 @@ class Ficha {
     vantagens.reInit(jsonReInit["vantagens"]);
 
     complicacoes = jsonReInit["complicacoes"].toList();
+    // Ausente em fichas antigas: sem sessões registradas
+    progressao.reInit(jsonReInit["progressao"]);
     // Ausente em fichas antigas: o PDF continua trazendo o desarmado
     incluirDesarmado = jsonReInit["ofensiva"]?["desarmado"] ?? true;
     // Ausente em fichas antigas (ou salvas antes da opção): arremesso incluído
@@ -1350,6 +1364,7 @@ class Ficha {
       "pericias": pericias.ListaPercias,
       "vantagens": vantagens.listaVantagens,
       "complicacoes": complicacoes,
+      "progressao": progressao.registros,
       "ofensiva": {
         "desarmado": incluirDesarmado,
         "arremesso": incluirArremesso,

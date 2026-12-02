@@ -29,6 +29,8 @@ import 'package:fabrica_do_multiverso/screens/poderes/ScreenPoderes.dart';
 import 'package:fabrica_do_multiverso/screens/complicacoes/ScreenComplicacoes.dart';
 // Screen de Ofensiva
 import 'package:fabrica_do_multiverso/screens/ofensiva/ScreenOfensiva.dart';
+// Screen de Progressão (XP por sessão)
+import 'package:fabrica_do_multiverso/screens/progressao/ScreenProgressao.dart';
 
 // Compnentes
 import 'package:fabrica_do_multiverso/screens/components/logErros.dart';
@@ -59,6 +61,7 @@ class FabricaHerois extends StatelessWidget {
         '/pericias': (context) => const ScreenPericias(),
         '/complicacoes': (context) => const ScreenComplicacoes(),
         '/ofensiva': (context) => const ScreenOfensiva(),
+        '/progressao': (context) => const ScreenProgressao(),
         '/componentLog': (context) => const LogPopupError(),
       },
     );
@@ -236,6 +239,17 @@ class _ScreenInicialState extends State<ScreenInicial> {
             Text(estourou
                 ? '${-r["restante"]!} acima do disponível'
                 : '${r["restante"]} restantes'),
+            // Progressão: só aparece quando há sessões registradas
+            if (personagem.progressao.registros.isNotEmpty) ...[
+              const Divider(),
+              Text(
+                'NP ${personagem.np} → NP ${personagem.npAtual}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              _linhaPontos('Base (NP ${personagem.np} × ${Ficha.pontosPorNp})',
+                  r["disponivelBase"]),
+              _linhaPontos('Progressão (XP)', r["progressao"]),
+            ],
             const Divider(),
             _linhaPontos('Habilidades', r["habilidades"]),
             _linhaPontos('Defesas', r["defesas"]),
@@ -329,6 +343,14 @@ class _ScreenInicialState extends State<ScreenInicial> {
                           title: const Text('Complicações'),
                           onTap: () {
                             Navigator.pushNamed(context, '/complicacoes')
+                                .then((value) => _validaFicha());
+                          },
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.trending_up),
+                          title: const Text('Progressão'),
+                          onTap: () {
+                            Navigator.pushNamed(context, '/progressao')
                                 .then((value) => _validaFicha());
                           },
                         ),
@@ -476,7 +498,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                         child: TextField(
                           controller: txtNP,
                           decoration:
-                              const InputDecoration(hintText: "Nível de Poder"),
+                              const InputDecoration(hintText: "Nível de Poder inicial"),
                           keyboardType: TextInputType.number,
                           inputFormatters: <TextInputFormatter>[
                             FilteringTextInputFormatter.digitsOnly

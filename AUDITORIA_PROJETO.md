@@ -237,3 +237,23 @@ Pendências:
 - A chave `e_id` nos modificadores próprios de EC001, ES01, E044/E045 em `efeitos.json` deveria ser `m_id` (corrigir num lote de catálogo).
 - Normalização de acentos duplicada entre `dropdown_com_busca.dart` e `importa_poder_supremo.dart`.
 - Diálogos da tela inicial (`main.dart`) já usam `showDialog`, mas não `abrirPopup` (tamanho não padronizado).
+
+## 12. Atualização de 2026-12-02 (Progressão)
+
+Lote "Progressão: XP ao fim da sessão" (RF018; Especificação Técnica, seção "Módulo Progressão"), sobre a base 35ebafb. Referência: Diário de Progressão do app React (`Journal`, `getJournalPowerPoints`, `getFullPoints`).
+
+| Área | O que mudou | Arquivos |
+|---|---|---|
+| Motor | `ManipulaProgressao`: registros com título, data, descrição, ativo, `pp` (XP) e `np`; normalização (0 a 100, descrição até 500, id único); soma só das sessões ativas. | `lib/script/progressao/lib_progressao.dart` (novo) |
+| Ficha | `Ficha.progressao` e `Ficha.npAtual` (NP inicial + NP das sessões ativas). `resumoPontos()` soma o XP no disponível e ganhou `disponivelBase` e `progressao`. Chave `progressao` no JSON; ausente abre vazia. | `lib/script/ficha.dart` |
+| Limites de NP | Validação de ataques, defesas e perícias, limite de vantagens a NP/2, linha de NP do PDF e nome do ZIP passaram de `np` para `npAtual`. | `ficha.dart`, `lib/script/vantagens/lib_vantagens.dart`, `lib/screens/components/printer.dart`, `lib/script/download.dart` |
+| Persistência | Ficha só com sessões deixa de ser "em branco" e é gravada. | `lib/script/armazenamento.dart` |
+| Importação | `journals` do Poder Supremo vira `progressao`. | `lib/script/importacao/importa_poder_supremo.dart` |
+| Tela | Nova tela Progressão (resumo, lista, chave Ativa, popup de sessão, limpar com confirmação), item no menu e rota `/progressao`. Tela inicial: campo "Nível de Poder inicial" e, com sessões, linhas "NP inicial → NP atual", "Base" e "Progressão (XP)". | `lib/screens/progressao/ScreenProgressao.dart` (novo), `lib/main.dart` |
+
+Testes: `test/progressao_test.dart` (novo, 16 casos: soma só de ativas, limites 0 a 100 e 500 caracteres, ids, atualizar/remover, XP no orçamento sem pontos pelo NP, limites com NP atual, erro de orçamento resolvido pelo XP, ida e volta por JSON, ficha antiga, gravação, importação de `journals`, três widget tests). Suíte completa: 187 testes aprovados (base 171). `flutter analyze`: 0 errors; os arquivos novos só têm os mesmos avisos informativos das outras telas (`material.dart` obsoleto, nome `Screen*.dart`).
+
+Pendências:
+
+- A Progressão não aparece no PDF (o app React tem uma página própria).
+- O campo de NP da tela inicial continua sendo o NP de criação; quem já subiu o NP à mão nesse campo deve voltar ao valor inicial e registrar o ganho numa sessão, senão conta duas vezes.
