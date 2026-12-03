@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'dart:typed_data';
 
 import 'package:fabrica_do_multiverso/script/download.dart';
+import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
 import 'printer.dart';
+import 'popup_tema_ficha.dart';
 
 class SavePopUp extends StatelessWidget{
     final Uint8List fileImg;
@@ -31,7 +33,13 @@ class SavePopUp extends StatelessWidget{
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                             textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                           ),
-                          onPressed: () => Printer.generatePDF(fileImg),
+                          // Escolhe as cores da ficha antes de gerar
+                          onPressed: () async {
+                            TemaFicha? tema = await PopupTemaFicha.escolher(context);
+                            if (tema != null) {
+                              await Printer.generatePDF(fileImg, tema: tema);
+                            }
+                          },
                         ),
 
                         ElevatedButton.icon(

@@ -1,26 +1,36 @@
-// Geração do PDF da ficha.
+// Geração do PDF da ficha no modelo CAIO.
 //
-// O desenho segue o modelo de ficha em
-//   Desenvolvimento/Repositório de Regras/Alquimista.docx e Prodigio.docx:
-//   nome e imagem, "NP X (gastos / disponíveis pontos)", e as seções
-//   Habilidades, Defesas, Ofensiva, Vantagens, Poderes, Perícias,
-//   Complicações & Notas, Equipamentos e a linha final de totais.
-//   A ficha é preta: fundo preto e texto branco em todas as páginas.
-//   Seções têm barra azul (#2a6099) com título em destaque; as tabelas de
-//   Habilidades e Defesas têm moldura com cantos arredondados, cabeçalho
-//   azul e células escuras; a letra é Arial (aqui Helvetica).
+// Copia o layout da ficha "CAIO" do React
+//   React-Mutants-Masterminds-Character-Sheet/src/features/transfer/export/
+//   PDF/CaioSheet (CaioSheet.tsx + CaioSheet.css, que reaproveitam a
+//   PSDefaultSheet com sheetVariant="caio"):
+//
+//   - cabeçalho com o nome grande, a marca embaixo e o NP à direita;
+//   - Habilidades (4 colunas) e Defesas (5 colunas) em blocos, com a
+//     imagem do personagem à direita;
+//   - barras de seção com o título em maiúsculas e o custo em PP;
+//   - Perícias em tabela de duas colunas (Nome, Total, Grad., Hab., Outros);
+//   - Vantagens em um parágrafo; Poderes e Equipamentos em linhas
+//     compactas com o custo em destaque (PSSPowerRenderCompact);
+//   - Ofensiva compacta, Pontuação e Complicações.
+//
+// As cores vêm do TemaFicha (as mesmas seis cores do tema do React),
+// escolhido pelo usuário antes de gerar o PDF. A letra é Helvetica.
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/ofensiva/lib_ofensiva.dart';
 import 'package:fabrica_do_multiverso/script/pericias/lib_pericias.dart';
 import 'package:fabrica_do_multiverso/script/vantagens/lib_vantagens.dart';
 import 'package:fabrica_do_multiverso/script/habilidades/lib_habilidades.dart';
+import 'package:fabrica_do_multiverso/script/defesas/lib_defesas.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_custos.dart';
+import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
 
 // Criação de PDFs
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 // Importação da Lógica de processamento dos Widgets
@@ -28,27 +38,24 @@ import 'package:fabrica_do_multiverso/script/printer/poderes.dart';
 
 class Printer {
   //
-  // Medidas e cores do modelo
+  // Medidas do modelo (CaioSheet.css)
   //
-  static const double margem = 56.7; // 2 cm
+  static const double margem = 10 * PdfPageFormat.mm;
   static final double contentWidth = PdfPageFormat.a4.width - (margem * 2);
-  // Ficha preta
-  static const PdfColor corFundo = PdfColors.black;
-  static const PdfColor corTexto = PdfColors.white;
-  static const PdfColor corTextoSecundario = PdfColors.grey400;
-  static const PdfColor corSecao = PdfColor.fromInt(0xff2a6099);
-  static const PdfColor corCabecalho = PdfColor.fromInt(0xff1d4570);
-  static const PdfColor corCelula = PdfColor.fromInt(0xff1a1a1a);
-  // Moldura das tabelas (Habilidades e Defesas)
-  static const PdfColor corMoldura = PdfColor.fromInt(0xff5b8fc7);
-  static const PdfColor corDivisoria = PdfColor.fromInt(0xff3d3d3d);
-  static const double raioMoldura = 6;
-  static const double tamanhoTexto = 11;
-  static const double tamanhoTitulo = 14; // barras de seção
-  static const double tamanhoNome = 26; // nome do personagem
+  static const double tamanhoTexto = 10.5;
+  static const double tamanhoTitulo = 17; // barras de seção
+  static const double tamanhoNome = 25; // nome do personagem
+  static const double tamanhoValor = 12; // números de Habilidades/Defesas
+  static const double espacoSecao = 2.3 * PdfPageFormat.mm;
+  static const String marca = 'Fábrica do Multiverso';
+
+  // Tema da geração atual (definido em montar)
+  static TemaFicha tema = TemaFicha.padrao;
 
   static pw.TextStyle get negrito =>
       pw.TextStyle(fontWeight: pw.FontWeight.bold);
+  static pw.TextStyle get destaque =>
+      pw.TextStyle(fontWeight: pw.FontWeight.bold, color: tema.pdfTextoCabecalho);
 
   //
   // Textos da ficha (funções puras, cobertas por teste)
@@ -81,18 +88,22 @@ class Printer {
     return saida.join(' ');
   }
 
-  /// "NP 11 (162 / 165 pontos)"
-  static String linhaNp() {
+  /// "NP 11"
+  static String linhaNp() => 'NP ${personagem.npAtual}';
+
+  /// "162 / 165 pontos (NP 11)"
+  static String linhaDisponivel() {
     Map<String, int> r = personagem.resumoPontos();
-    return 'NP ${personagem.npAtual} (${r["total"]} / ${r["disponivel"]} pontos)';
+    return '${r["total"]} / ${r["disponivel"]} pontos disponíveis '
+        '(NP ${personagem.npAtual})';
   }
 
-  /// "Habilidades 62 + Defesas 27 + Vantagens 9 + Poderes 36 + Perícias 28 : 162 pontos"
+  /// "Habilidades 62 + Defesas 27 + Perícias 28 + Vantagens 9 + Poderes 36"
   static String linhaTotais() {
     Map<String, int> r = personagem.resumoPontos();
     return 'Habilidades ${r["habilidades"]} + Defesas ${r["defesas"]} + '
-        'Vantagens ${r["vantagens"]} + Poderes ${r["poderes"]} + '
-        'Perícias ${r["pericias"]} : ${r["total"]} pontos';
+        'Perícias ${r["pericias"]} + Vantagens ${r["vantagens"]} + '
+        'Poderes ${r["poderes"]}';
   }
 
   /// "Ataque Preciso (Camuflagem, a Distância) [2]"
@@ -109,123 +120,216 @@ class Printer {
     return texto;
   }
 
-  /// "Furtividade [8] +10"
-  static String textoPericia(Map mapPericia) {
+  /// Vantagens em ordem alfabética, num parágrafo só
+  static String textoVantagens() {
+    final List<Map> ordenadas =
+        List<Map>.from(personagem.vantagens.listaVantagens)
+          ..sort((a, b) => "${a["nome"]}".compareTo("${b["nome"]}"));
+    return ordenadas.map(textoVantagem).join(', ');
+  }
+
+  /// "3" ou "3/5" (valor comprado / total com bônus); "-" se ausente
+  static String textoHabilidade(Map mapHabi) {
+    if (mapHabi["ausente"] == true) return '-';
+    Habilidade h = Habilidade().reInit(mapHabi);
+    int total = h.valorTotal();
+    return total == h.valor ? '${h.valor}' : '${h.valor}/$total';
+  }
+
+  /// "+8", "+6/+8" (sem e com bônus de poder) ou "Imune"
+  static String textoDefesa(String id) {
+    Map mapa = personagem.defesas.returnId(id);
+    Defesa d = id == 'D004' ? Resistencia().init(mapa) : Defesa().init(mapa);
+    if (d.imune) return 'Imune';
+    int total = d.bonusTotal();
+    int semBonus = d.bonusTotal(false);
+    return semBonus == total
+        ? comSinal(total)
+        : '${comSinal(semBonus)}/${comSinal(total)}';
+  }
+
+  /// Linha da tabela de perícias: [Nome, Total, Grad., Hab., Outros].
+  /// Perícias com escopo (Combate, Especialidade) mostram só "· escopo":
+  /// o nome vai no cabeçalho do grupo (linhasPericias).
+  static List<String> linhaPericia(Map mapPericia) {
     Pericia p = Pericia();
     p.init(mapPericia);
-    return '${p.nome} [${p.onlyGrad()}] ${comSinal(p.bonusTotal())}';
-  }
-
-  /// Perícias que entram na ficha impressa: as que têm graduação
-  static List<Map> periciasImpressas() {
-    return List<Map>.from(personagem.pericias.ListaPercias.where((p) {
-      Pericia obj = Pericia();
-      obj.init(p);
-      return obj.onlyGrad() > 0;
-    }));
-  }
-
-  static String totalHabilidades(mapHabi) {
-    String retValue = mapHabi["valor"].toString();
-
-    if ((mapHabi["bonus"] as List).isNotEmpty) {
-      retValue += " / ${Habilidade().reInit(mapHabi).valorTotal()}";
+    String idHab = "${mapPericia["idHab"]}";
+    int outros = 0;
+    for (Map b in p.bonus) {
+      outros += (b["valor"] as num).toInt();
     }
-    return retValue;
+    String escopo = "${mapPericia["escopo"] ?? ''}".trim();
+    return [
+      escopo.isNotEmpty ? '· $escopo' : p.nome,
+      comSinal(p.bonusTotal()),
+      '${p.onlyGrad()}',
+      '$idHab ${Habilidade().reInit(personagem.habilidades.getItem(idHab)).valorTotal()}',
+      '$outros',
+    ];
+  }
+
+  /// Todas as perícias, como no CAIO. As que têm escopo ficam agrupadas
+  /// sob uma linha de título (lista de um só item) na posição alfabética.
+  static List<List<String>> linhasPericias() {
+    String chave(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp('[áàâã]'), 'a')
+        .replaceAll(RegExp('[éê]'), 'e')
+        .replaceAll('í', 'i')
+        .replaceAll(RegExp('[óôõ]'), 'o')
+        .replaceAll('ú', 'u')
+        .replaceAll('ç', 'c');
+
+    // Entradas: (nome para ordenar, linhas)
+    List<MapEntry<String, List<List<String>>>> blocos = [];
+    Map<String, List<List<String>>> grupos = {};
+    for (Map p in personagem.pericias.ListaPercias) {
+      String escopo = "${p["escopo"] ?? ''}".trim();
+      if (escopo.isEmpty) {
+        blocos.add(MapEntry("${p["nome"]}", [linhaPericia(p)]));
+      } else {
+        grupos.putIfAbsent("${p["nome"]}", () => []).add(linhaPericia(p));
+      }
+    }
+    grupos.forEach((nome, linhas) {
+      linhas.sort((a, b) => chave(a[0]).compareTo(chave(b[0])));
+      blocos.add(MapEntry(nome, [
+        [nome],
+        ...linhas
+      ]));
+    });
+    blocos.sort((a, b) => chave(a.key).compareTo(chave(b.key)));
+    return [for (var b in blocos) ...b.value];
+  }
+
+  /// Ataques listados na Ofensiva (lista única, no motor).
+  static List ataquesOfensiva() => Ofensiva.ataques();
+
+  static String _acerto(Map linha) =>
+      linha["acerto"] == null ? 'Automático' : comSinal(linha["acerto"]);
+
+  static String _critico(Map linha) {
+    int ameaca = (linha["ameaca"] as num?)?.toInt() ?? 20;
+    return ameaca >= 20 ? '20' : '$ameaca-20';
+  }
+
+  /// Primeira linha do ataque no PDF: "Acerto +12 | Dano 8"
+  static String textoAtaque(Map linha) =>
+      'Acerto ${_acerto(linha)} | ${linha["efeito"]}';
+
+  /// Segunda linha do ataque: "CD 23 Resistência | Crítico: 18-20"
+  static String textoDetalheAtaque(Map linha) {
+    String cd = "${linha["cdTexto"] ?? ''}".trim();
+    return [
+      if (cd.isNotEmpty) 'CD $cd',
+      'Crítico: ${_critico(linha)}',
+    ].join(' | ');
   }
 
   //
   // Widgets base
   //
 
-  // Barra de seção: fundo azul, título branco em destaque, largura total
-  static pw.Widget sectionHeader(String txt) => pw.Container(
+  // Painel de conteúdo (.body-block)
+  static pw.Widget painel(pw.Widget filho,
+          {pw.EdgeInsets padding =
+              const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4)}) =>
+      pw.Container(
         width: contentWidth,
-        margin: const pw.EdgeInsets.only(top: 10, bottom: 5),
-        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        decoration: const pw.BoxDecoration(
-          color: corSecao,
-          borderRadius: pw.BorderRadius.all(pw.Radius.circular(3)),
-        ),
-        child: pw.Text(
-          '$txt:',
-          style: pw.TextStyle(
-            fontSize: tamanhoTitulo,
-            fontWeight: pw.FontWeight.bold,
-            color: corTexto,
-          ),
-        ),
+        padding: padding,
+        color: tema.pdfCorpoPri,
+        child: filho,
       );
 
-  static pw.Widget headerRowTable(String txt) => pw.Container(
-        color: corCabecalho,
-        padding: const pw.EdgeInsets.symmetric(vertical: 3),
-        child: pw.Text(
-          txt,
-          textAlign: pw.TextAlign.center,
-          style: pw.TextStyle(
-            fontWeight: pw.FontWeight.bold,
-            color: corTexto,
-          ),
-        ),
-      );
-
-  static pw.Widget cellRowTable(String txt) => pw.Container(
-        color: corCelula,
-        padding: const pw.EdgeInsets.symmetric(vertical: 3),
-        child: pw.Text(txt, textAlign: pw.TextAlign.center),
-      );
-
-  // Tabela de rótulos e valores (Habilidades e Defesas)
-  static pw.Widget tabelaValores(List<List<String>> linhas) {
-    List<pw.TableRow> rows = [];
-    for (int i = 0; i < linhas.length; i++) {
-      rows.add(pw.TableRow(children: [
-        for (String txt in linhas[i])
-          i.isEven ? headerRowTable(txt) : cellRowTable(txt)
-      ]));
-    }
-    // Moldura decorada: borda contínua com cantos arredondados por fora
-    // e divisórias finas entre as células
-    return pw.Container(
-      foregroundDecoration: pw.BoxDecoration(
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(raioMoldura)),
-        border: pw.Border.all(color: corMoldura, width: 1.5),
-      ),
-      child: pw.ClipRRect(
-        horizontalRadius: raioMoldura,
-        verticalRadius: raioMoldura,
-        child: pw.Table(
-          border: pw.TableBorder.symmetric(
-            inside: pw.BorderSide(color: corDivisoria, width: 0.5),
-          ),
-          children: rows,
-        ),
-      ),
-    );
-  }
-
-  // Lista de textos em duas colunas, preenchida de cima para baixo
-  static pw.Widget duasColunas(List<String> itens) {
-    int metade = (itens.length / 2).ceil();
-    pw.Widget coluna(List<String> parte) => pw.Expanded(
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
+  // Selo de custo da seção: "62 PP"
+  static pw.Widget seloCusto(int pontos) => pw.Container(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+        color: tema.pdfTextoCabecalho,
+        child: pw.RichText(
+          text: pw.TextSpan(
+            style: pw.TextStyle(
+                color: tema.pdfCabecalhoPri, fontWeight: pw.FontWeight.bold),
             children: [
-              for (String txt in parte)
-                pw.Padding(
-                  padding: const pw.EdgeInsets.only(bottom: 2, right: 6),
-                  child: pw.Text(txt),
-                )
+              pw.TextSpan(
+                  text: '$pontos', style: const pw.TextStyle(fontSize: 12)),
+              const pw.TextSpan(
+                  text: ' PP', style: pw.TextStyle(fontSize: 6.5)),
             ],
           ),
-        );
-    return pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        coluna(itens.sublist(0, metade)),
-        coluna(itens.sublist(metade)),
-      ],
+        ),
+      );
+
+  // Barra de seção: borda de destaque em cima, título em maiúsculas e,
+  // quando houver, o custo em PP à direita
+  static pw.Widget sectionHeader(String txt, [int? pontos]) => pw.Container(
+        width: contentWidth,
+        margin: const pw.EdgeInsets.only(top: espacoSecao),
+        padding: const pw.EdgeInsets.symmetric(
+            horizontal: 1.8 * PdfPageFormat.mm, vertical: 1 * PdfPageFormat.mm),
+        decoration: pw.BoxDecoration(
+          color: tema.pdfCabecalhoPri,
+          border: pw.Border(
+            top: pw.BorderSide(color: tema.pdfTextoCabecalho, width: 2),
+            bottom: pw.BorderSide(color: tema.pdfDivisoria, width: 1),
+          ),
+        ),
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.center,
+          children: [
+            pw.Expanded(
+              child: pw.Text(
+                txt.toUpperCase(),
+                style: pw.TextStyle(
+                  fontSize: tamanhoTitulo,
+                  fontWeight: pw.FontWeight.bold,
+                  color: tema.pdfTextoCabecalho,
+                ),
+              ),
+            ),
+            // if (pontos != null) seloCusto(pontos),
+          ],
+        ),
+      );
+
+  // Célula de Habilidade/Defesa: rótulo em cima, valor embaixo
+  static pw.Widget celulaValor(String rotulo, String valor) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          pw.Container(
+            color: tema.pdfCabecalhoSec,
+            padding: const pw.EdgeInsets.symmetric(vertical: 2),
+            child: pw.Text(rotulo,
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  color: tema.pdfTextoCabecalho,
+                  fontSize: 9.5,
+                )),
+          ),
+          pw.Container(
+            color: tema.pdfCorpoPri,
+            padding: const pw.EdgeInsets.symmetric(vertical: 3),
+            child: pw.Text(valor,
+                textAlign: pw.TextAlign.center,
+                style: const pw.TextStyle(fontSize: tamanhoValor)),
+          ),
+        ],
+      );
+
+  // Grade de células (.ps-abilities-block / .ps-defenses-block)
+  static pw.Widget grade(List<List<String>> celulas, int colunas) {
+    List<pw.TableRow> linhas = [];
+    for (int i = 0; i < celulas.length; i += colunas) {
+      linhas.add(pw.TableRow(children: [
+        for (List<String> c in celulas.sublist(i, math.min(i + colunas, celulas.length)))
+          celulaValor(c[0], c[1]),
+      ]));
+    }
+    return pw.Table(
+      border: pw.TableBorder.all(color: tema.pdfDivisoria, width: 1),
+      defaultColumnWidth: const pw.FlexColumnWidth(),
+      children: linhas,
     );
   }
 
@@ -233,138 +337,169 @@ class Printer {
   // Seções
   //
 
-  static pw.Widget infoHeader() => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            personagem.nomePersonagem.isNotEmpty
-                ? personagem.nomePersonagem
-                : 'Personagem Sem Nome',
-            style: pw.TextStyle(
-                fontSize: tamanhoNome, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.SizedBox(height: 4),
-          pw.Text(linhaNp(), style: negrito),
-        ],
-      );
-
-  static pw.Widget habilidades() => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          sectionHeader('Habilidades'),
-          tabelaValores([
-            ['Força', 'Agilidade', 'Luta', 'Prontidão'],
-            [
-              for (String id in ['FOR', 'AGI', 'LUT', 'PRO'])
-                totalHabilidades(personagem.habilidades.getItem(id))
-            ],
-            ['Vigor', 'Destreza', 'Intelecto', 'Presença'],
-            [
-              for (String id in ['VIG', 'DES', 'INT', 'PRE'])
-                totalHabilidades(personagem.habilidades.getItem(id))
-            ],
-          ]),
-        ],
-      );
-
-  static pw.Widget defesas() => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          sectionHeader('Defesas'),
-          tabelaValores([
-            ['Aparar', 'Esquiva', 'Fortitude', 'Resistência', 'Vontade'],
-            [
-              for (String id in ['D002', 'D001', 'D003', 'D004', 'D005'])
-                personagem.defesas.returnForPrint(id)
-            ],
-          ]),
-        ],
-      );
-
-  //
-  // Ofensiva - iniciativa e uma entrada por ataque:
-  //   Nome: Acerto +11 | Dano 11 | Crítico 18-20
-  //   CD: 26 Resistência
-  // As linhas vêm do motor (Ofensiva.linhas); aqui só se desenha.
-  //
-  static Future<pw.Widget> ofensiva() async {
-    List<pw.Widget> itens = [
-      for (Map linha in Ofensiva.linhas()) _blocoAtaque(linha)
-    ];
-
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        sectionHeader('Ofensiva'),
-        pw.RichText(
-          text: pw.TextSpan(children: [
-            pw.TextSpan(text: 'Iniciativa: ', style: negrito),
-            pw.TextSpan(text: comSinal(personagem.iniciativa())),
-          ]),
+  static pw.Widget infoHeader() => pw.Container(
+        padding: const pw.EdgeInsets.only(
+            top: 2 * PdfPageFormat.mm, bottom: 3 * PdfPageFormat.mm),
+        decoration: pw.BoxDecoration(
+          border: pw.Border(
+              bottom: pw.BorderSide(color: tema.pdfDivisoria, width: 1)),
         ),
-        pw.SizedBox(height: 4),
-        ...itens,
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.end,
+          children: [
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    personagem.nomePersonagem.isNotEmpty
+                        ? personagem.nomePersonagem
+                        : 'Personagem Sem Nome',
+                    style: pw.TextStyle(
+                        fontSize: tamanhoNome, fontWeight: pw.FontWeight.bold),
+                  ),
+                  pw.Text(marca, style: const pw.TextStyle(fontSize: 11)),
+                ],
+              ),
+            ),
+            pw.SizedBox(width: 5 * PdfPageFormat.mm),
+            pw.Text(linhaNp(), style: const pw.TextStyle(fontSize: 13)),
+          ],
+        ),
+      );
+
+  static pw.Widget habilidades() {
+    Map<String, int> r = personagem.resumoPontos();
+    const List<String> ordem = ['FOR', 'VIG', 'AGI', 'DES', 'LUT', 'INT', 'PRO', 'PRE'];
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        sectionHeader('Habilidades', r["habilidades"]),
+        grade([
+          for (String id in ordem)
+            [id, textoHabilidade(personagem.habilidades.getItem(id))]
+        ], 4),
       ],
     );
   }
 
-  /// Ataques listados na Ofensiva (lista única, no motor).
-  static List ataquesOfensiva() => Ofensiva.ataques();
-
-  /// Primeira linha do ataque no PDF: "Acerto +12 | Dano 8 | Crítico 18-20"
-  static String textoAtaque(Map linha) {
-    String acerto =
-        linha["acerto"] == null ? 'Automático' : comSinal(linha["acerto"]);
-    return [
-      'Acerto $acerto',
-      "${linha["efeito"]}",
-      if ("${linha["critico"]}".isNotEmpty) "${linha["critico"]}",
-    ].join(' | ');
-  }
-
-  static pw.Widget _blocoAtaque(Map linha) {
-    String nome = "${linha["nome"]}";
-    String cdValor = "${linha["cdTexto"]}";
-
-    return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 6),
-      child: pw.RichText(
-        text: pw.TextSpan(children: [
-          pw.TextSpan(text: '$nome: ', style: negrito),
-          pw.TextSpan(text: textoAtaque(linha)),
-          if (cdValor.isNotEmpty) pw.TextSpan(text: '\nCD: ', style: negrito),
-          if (cdValor.isNotEmpty) pw.TextSpan(text: cdValor.trim()),
-        ]),
-      ),
+  static pw.Widget defesas() {
+    Map<String, int> r = personagem.resumoPontos();
+    const Map<String, String> ordem = {
+      'D001': 'Esquiva',
+      'D002': 'Aparar',
+      'D003': 'Fortitude',
+      'D004': 'Resistência',
+      'D005': 'Vontade',
+    };
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        sectionHeader('Defesas', r["defesas"]),
+        grade([
+          for (MapEntry<String, String> d in ordem.entries)
+            [d.value, textoDefesa(d.key)]
+        ], 5),
+      ],
     );
   }
 
-  static pw.Widget vantagens() {
-    // Ordena uma cópia: a ordem da ficha não deve mudar ao gerar o PDF
-    final List<Map> vantagensOrdenadas =
-        List<Map>.from(personagem.vantagens.listaVantagens)
-          ..sort((a, b) => "${a["nome"]}".compareTo("${b["nome"]}"));
+  // Nome, Habilidades e Defesas à esquerda; imagem à direita
+  static pw.Widget cabecalhoRetrato(Uint8List fileImg) {
+    pw.Widget tracos = pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [habilidades(), defesas()],
+    );
+    if (fileImg.isEmpty) return tracos;
 
-    return pw.Column(
+    double larguraImagem = math.max(54 * PdfPageFormat.mm, contentWidth * 0.34);
+    return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        sectionHeader('Vantagens'),
-        vantagensOrdenadas.isNotEmpty
-            ? duasColunas(vantagensOrdenadas.map(textoVantagem).toList())
-            : pw.Text('Nenhuma vantagem cadastrada.'),
+        pw.Expanded(child: tracos),
+        pw.SizedBox(width: 3.5 * PdfPageFormat.mm),
+        pw.Container(
+          width: larguraImagem,
+          margin: const pw.EdgeInsets.only(top: espacoSecao),
+          constraints: const pw.BoxConstraints(maxHeight: 88 * PdfPageFormat.mm),
+          color: tema.pdfCorpoPri,
+          child: pw.Image(pw.MemoryImage(fileImg), fit: pw.BoxFit.contain, height: 55 * PdfPageFormat.mm),
+        ),
+      ],
+    );
+  }
+
+  static pw.Widget _tabelaPericias(List<List<String>> linhas) {
+    const List<int> flex = [5, 2, 2, 2, 2];
+    pw.Widget celula(String txt, int i, pw.TextStyle? estilo) => pw.Expanded(
+          flex: flex[i],
+          child: pw.Text(txt,
+              textAlign: i == 0 ? pw.TextAlign.left : pw.TextAlign.center,
+              style: estilo),
+        );
+
+    pw.Widget linha(List<String> valores, PdfColor fundo,
+        {bool cabecalho = false}) =>
+        pw.Container(
+          color: fundo,
+          padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 1.5),
+          child: valores.length == 1
+            // Título de grupo ocupa a linha toda
+            ? pw.Text(valores[0], style: negrito)
+            : pw.Row(children: [
+              for (int i = 0; i < valores.length; i++)
+                celula(
+                  valores[i],
+                  i,
+                  cabecalho
+                    ? destaque
+                    // Coluna Total na cor de destaque
+                    : (i == 1 ? destaque : null),
+                ),
+            ]),
+        );
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        linha(['Nome', 'Total', 'Grad.', 'Hab.', 'Outros'],
+            tema.pdfCabecalhoSec,
+            cabecalho: true),
+        for (int i = 0; i < linhas.length; i++)
+          linha(linhas[i], i.isEven ? tema.pdfCorpoPri : tema.pdfCorpoSec),
       ],
     );
   }
 
   static pw.Widget pericias() {
-    List<Map> lista = periciasImpressas();
+    Map<String, int> r = personagem.resumoPontos();
+    List<List<String>> linhas = linhasPericias();
+    int metade = (linhas.length / 2).ceil();
     return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        sectionHeader('Perícias'),
-        lista.isNotEmpty
-            ? duasColunas(lista.map(textoPericia).toList())
-            : pw.Text('Nenhuma perícia com graduação.'),
+        sectionHeader('Perícias', r["pericias"]),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Expanded(child: _tabelaPericias(linhas.sublist(0, metade))),
+            pw.SizedBox(width: 3 * PdfPageFormat.mm),
+            pw.Expanded(child: _tabelaPericias(linhas.sublist(metade))),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static pw.Widget vantagens() {
+    Map<String, int> r = personagem.resumoPontos();
+    String texto = textoVantagens();
+    if (texto.isEmpty) return pw.SizedBox();
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        sectionHeader('Vantagens', r["vantagens"]),
+        painel(pw.Text(texto)),
       ],
     );
   }
@@ -374,13 +509,14 @@ class Printer {
     List lista = personagem.poderes.poderesLista
         .where((p) => !CustoPoderes.eEquipamento(p))
         .toList();
+    if (lista.isEmpty) return pw.SizedBox();
 
+    Map<String, int> r = personagem.resumoPontos();
     return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        sectionHeader('Poderes'),
-        if (lista.isEmpty) pw.Text('Nenhum poder cadastrado.'),
-        if (lista.isNotEmpty) ...await WidPdgPoderes.classificador(lista),
+        sectionHeader('Poderes', r["poderes"]),
+        ...await WidPdgPoderes.classificador(lista, tema),
       ],
     );
   }
@@ -393,64 +529,183 @@ class Printer {
 
     Map<String, int> r = personagem.resumoPontos();
     return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        sectionHeader('Equipamentos'),
-        ...await WidPdgPoderes.classificador(lista),
+        sectionHeader('Equipamentos', r["equipamentoUsado"]),
+        ...await WidPdgPoderes.classificador(lista, tema),
         pw.Text(
-            'Pontos de equipamento: ${r["equipamentoUsado"]} / ${r["equipamentoDisponivel"]}'),
+          'Pontos de equipamento: ${r["equipamentoUsado"]} / ${r["equipamentoDisponivel"]}',
+          style: pw.TextStyle(color: tema.pdfTextoSuave),
+        ),
+      ],
+    );
+  }
+
+  //
+  // Ofensiva compacta (PSSAttackRender com compact):
+  //   Garras: Acerto +12 | Dano 8
+  //   CD 23 Resistência | Crítico: 18-20
+  // As linhas vêm do motor (Ofensiva.linhas); aqui só se desenha.
+  //
+  static pw.Widget ofensiva() {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        sectionHeader('Ofensiva'),
+        painel(pw.RichText(
+          text: pw.TextSpan(children: [
+            pw.TextSpan(text: 'Bônus de Iniciativa: ', style: negrito),
+            pw.TextSpan(text: comSinal(personagem.iniciativa())),
+          ]),
+        )),
+        for (Map linha in Ofensiva.linhas()) _blocoAtaque(linha),
+      ],
+    );
+  }
+
+  static pw.Widget _blocoAtaque(Map linha) {
+    String cd = "${linha["cdTexto"] ?? ''}".trim();
+    return pw.Container(
+      alignment: pw.Alignment.centerLeft,
+      margin: const pw.EdgeInsets.only(top: 2),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      decoration: pw.BoxDecoration(
+        color: tema.pdfCorpoSec,
+        border: pw.Border(
+          left: pw.BorderSide(color: tema.pdfCabecalhoPri, width: 2),
+        ),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.RichText(
+            text: pw.TextSpan(children: [
+              pw.TextSpan(text: '${linha["nome"]}: ', style: destaque),
+              pw.TextSpan(text: 'Acerto ', style: negrito),
+              pw.TextSpan(text: _acerto(linha)),
+              const pw.TextSpan(text: ' | '),
+              pw.TextSpan(text: "${linha["efeito"]}", style: negrito),
+            ]),
+          ),
+          pw.RichText(
+            text: pw.TextSpan(
+              style: pw.TextStyle(color: tema.pdfTextoSuave),
+              children: [
+                if (cd.isNotEmpty) pw.TextSpan(text: 'CD ', style: negrito),
+                if (cd.isNotEmpty) pw.TextSpan(text: '$cd | '),
+                pw.TextSpan(text: 'Crítico: ', style: negrito),
+                pw.TextSpan(text: _critico(linha)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static pw.Widget pontuacao() {
+    Map<String, int> r = personagem.resumoPontos();
+    List erros = ValidaNpPersonagem().validacaoGeral();
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        sectionHeader('Pontuação'),
+        painel(
+          pw.Column(
+            children: [
+              pw.Text('${r["total"]} pontos',
+                  style: destaque.copyWith(fontSize: 18)),
+              pw.SizedBox(height: 2),
+              pw.Text(linhaTotais(), textAlign: pw.TextAlign.center),
+              pw.Text(linhaDisponivel(),
+                  textAlign: pw.TextAlign.center,
+                  style: pw.TextStyle(color: tema.pdfTextoSuave)),
+              if (erros.isNotEmpty) ...[
+                pw.SizedBox(height: 4),
+                pw.Text('Validação da ficha', style: negrito),
+                for (Map e in erros)
+                  pw.Text('· ${e["msg"]}', textAlign: pw.TextAlign.center),
+              ],
+            ],
+          ),
+          padding: const pw.EdgeInsets.all(6),
+        ),
       ],
     );
   }
 
   static pw.Widget complicacoes() {
     return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        sectionHeader('Complicações & Notas'),
-        if (personagem.complicacoes.isEmpty)
-          pw.Text('Nenhuma complicação cadastrada.'),
-        for (Map c in personagem.complicacoes)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 2),
-            child: pw.RichText(
-              text: pw.TextSpan(children: [
-                pw.TextSpan(text: "${c["titulo"]}: ", style: negrito),
-                pw.TextSpan(text: "${c["desc"] ?? ''}"),
-              ]),
-            ),
-          ),
+        sectionHeader('Complicações'),
+        painel(
+          personagem.complicacoes.isEmpty
+              ? pw.Text('Sem complicações')
+              : pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    for (Map c in personagem.complicacoes)
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.only(bottom: 2),
+                        child: pw.RichText(
+                          text: pw.TextSpan(children: [
+                            pw.TextSpan(text: "${c["titulo"]}", style: destaque),
+                            pw.TextSpan(text: ": ${c["desc"] ?? ''}"),
+                          ]),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
       ],
     );
   }
 
-  static List<pw.Widget> _linhas(pw.Widget secao) =>
-      secao is pw.Column ? secao.children : [secao];
+  // Seções em Column entram filho a filho, para poder quebrar de página.
+  // A barra de título vai junto com o primeiro item, para não ficar
+  // sozinha no pé da página.
+  static List<pw.Widget> _linhas(pw.Widget secao) {
+    if (secao is! pw.Column) return [secao];
+    List<pw.Widget> filhos = secao.children;
+    if (filhos.length < 2) return filhos;
+    return [
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: filhos.sublist(0, 2),
+      ),
+      ...filhos.sublist(2),
+    ];
+  }
 
   //
   // Montagem final do PDF
   //
-  static Future<pw.Document> montar(Uint8List fileImg) async {
+  static Future<pw.Document> montar(Uint8List fileImg,
+      {TemaFicha tema = TemaFicha.padrao}) async {
+    Printer.tema = tema;
     pw.Document doc = pw.Document();
 
     // Pré-processa os widgets assíncronos antes de montar o documento
-    pw.Widget pdfOfensiva = await ofensiva();
     pw.Widget pdfPoderes = await poderes();
     pw.Widget pdfEquipamentos = await equipamentos();
 
     doc.addPage(
       pw.MultiPage(
-        // Ficha preta: fundo preto na página inteira e texto branco
         pageTheme: pw.PageTheme(
           pageFormat: PdfPageFormat.a4.portrait,
           margin: const pw.EdgeInsets.all(margem),
           theme: pw.ThemeData.base().copyWith(
-            defaultTextStyle:
-                const pw.TextStyle(fontSize: tamanhoTexto, color: corTexto),
+            defaultTextStyle: pw.TextStyle(
+              fontSize: tamanhoTexto,
+              color: tema.pdfTextoCorpo,
+              lineSpacing: 1.5,
+            ),
           ),
+          // Fundo da página em todas as folhas
           buildBackground: (pw.Context context) => pw.FullPage(
             ignoreMargins: true,
-            child: pw.Container(color: corFundo),
+            child: pw.Container(color: tema.pdfCorpoSec),
           ),
         ),
         header: (pw.Context context) {
@@ -460,8 +715,8 @@ class Printer {
             alignment: pw.Alignment.centerLeft,
             margin: const pw.EdgeInsets.only(bottom: 6),
             child: pw.Text(
-              personagem.nomePersonagem,
-              style: const pw.TextStyle(fontSize: 9, color: corTextoSecundario),
+              '${personagem.nomePersonagem} · ${linhaNp()}',
+              style: pw.TextStyle(fontSize: 9, color: tema.pdfTextoSuave),
             ),
           );
         },
@@ -470,50 +725,23 @@ class Printer {
           margin: const pw.EdgeInsets.only(top: 6),
           child: pw.Text(
             '${context.pageNumber} / ${context.pagesCount}',
-            style: const pw.TextStyle(fontSize: 8, color: corTextoSecundario),
+            style: pw.TextStyle(fontSize: 8, color: tema.pdfTextoSuave),
           ),
         ),
         build: (pw.Context context) => [
-          // Nome, NP e Habilidades à esquerda; imagem à direita
-          pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Expanded(
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    infoHeader(),
-                    habilidades(),
-                  ],
-                ),
-              ),
-              if (fileImg.isNotEmpty)
-                pw.Padding(
-                  padding: const pw.EdgeInsets.only(left: 10),
-                  child: pw.SizedBox(
-                    width: 130,
-                    height: 165,
-                    child: pw.Image(
-                      pw.MemoryImage(fileImg),
-                      fit: pw.BoxFit.cover,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          // Cada seção entra linha a linha, para poder quebrar de página
+          infoHeader(),
+          cabecalhoRetrato(fileImg),
+          // Mesma ordem do modelo CAIO
           for (pw.Widget secao in [
-            defesas(),
-            pdfOfensiva,
+            ofensiva(),
+            pericias(),
             vantagens(),
             pdfPoderes,
-            pericias(),
+            pdfEquipamentos,            
+            pontuacao(),
             complicacoes(),
-            pdfEquipamentos,
           ])
             ..._linhas(secao),
-          pw.SizedBox(height: 10),
-          pw.Text(linhaTotais(), style: negrito),
         ],
       ),
     );
@@ -521,8 +749,9 @@ class Printer {
     return doc;
   }
 
-  static Future<void> generatePDF(Uint8List fileImg) async {
-    pw.Document doc = await montar(fileImg);
+  static Future<void> generatePDF(Uint8List fileImg,
+      {TemaFicha tema = TemaFicha.padrao}) async {
+    pw.Document doc = await montar(fileImg, tema: tema);
     await Printing.layoutPdf(onLayout: (format) async => await doc.save());
   }
 }

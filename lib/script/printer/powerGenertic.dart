@@ -1,5 +1,6 @@
 import 'package:pdf/widgets.dart' as pw;
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
+import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
 
 //
 // Instnacia Genérica de funcionamento
@@ -11,6 +12,7 @@ class PowerGeneric{
   
   bool altenativo = false;
   String prefixo = ''; // "EA: ", "EAD: ", "Ligado: "
+  TemaFicha tema = TemaFicha.padrao;
 
   List<pw.TextSpan> title(){
     List<pw.TextSpan> powerTitle = [];
@@ -26,8 +28,9 @@ class PowerGeneric{
         pw.TextSpan(text: power["efeito"])
       );
     }else{
+      // Sem nome: só o efeito em negrito, sem dois-pontos ("Dano 10")
       powerTitle.add(
-        pw.TextSpan(text: '${power["efeito"]}: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        pw.TextSpan(text: '${power["efeito"]}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
       );
     }
 
@@ -43,8 +46,23 @@ class PowerGeneric{
     "${"${modify["text_desc"] ?? ''}".isNotEmpty ? " (${modify["text_desc"]})" : ""}",
   );
 
-  pw.TextSpan custo() => pw.TextSpan(text: ' - ${ef.custearAlteracoes()} pontos', 
-  style: pw.TextStyle(fontStyle: altenativo ? pw.FontStyle.italic : pw.FontStyle.normal));
+  // Custo no fim da linha, em destaque (modelo CAIO): " - 13 pontos"
+  List<pw.TextSpan> custo() => [
+    const pw.TextSpan(text: ' - '),
+    pw.TextSpan(
+      text: textoPontos(ef.custearAlteracoes()),
+      style: pw.TextStyle(
+        fontWeight: pw.FontWeight.bold,
+        fontStyle: altenativo ? pw.FontStyle.italic : pw.FontStyle.normal,
+        color: tema.pdfTextoCabecalho,
+        background: pw.BoxDecoration(color: tema.pdfCabecalhoPri),
+      ),
+    ),
+  ];
+
+  /// "1 ponto", "13 pontos"
+  static String textoPontos(int pontos, [String sufixo = '']) =>
+      '$pontos ${pontos.abs() == 1 ? "ponto" : "pontos"}$sufixo';
 
   aflicaoEfeito(){
     List<pw.TextSpan> powerContent = [];
@@ -139,8 +157,10 @@ class PowerGeneric{
     return powerContent;
   }
 
-  Future<pw.Widget> render(Map power, [String prefixo = ''])async{
+  Future<pw.Widget> render(Map power,
+      [String prefixo = '', TemaFicha tema = TemaFicha.padrao]) async {
     this.prefixo = prefixo;
+    this.tema = tema;
     await init(power);
 
     List<pw.TextSpan> powerContent = [];
@@ -153,13 +173,17 @@ class PowerGeneric{
 
     powerContent.addAll(modificadores());
 
-    powerContent.add(custo());
+    powerContent.addAll(custo());
 
-    return pw.RichText( 
+    // Linha do poder na cor de destaque do tema (.ps-power-summary)
+    return pw.RichText(
       overflow: pw.TextOverflow.clip,
-      text: pw.TextSpan(text:'',
-      children: powerContent 
-    ));
+      text: pw.TextSpan(
+        text: '',
+        style: pw.TextStyle(color: tema.pdfTextoCabecalho),
+        children: powerContent,
+      ),
+    );
   }
 
   init(powerImport) async{

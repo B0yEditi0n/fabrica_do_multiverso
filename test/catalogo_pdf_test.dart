@@ -10,6 +10,8 @@ import 'package:fabrica_do_multiverso/screens/components/printer.dart';
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:fabrica_do_multiverso/script/printer/poderes.dart';
+import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Map catalogoMods() =>
     jsonDecode(File('assets/poderes/modificadores.json').readAsStringSync());
@@ -189,15 +191,41 @@ void main() {
     });
   });
 
+  group('Tema da ficha', () {
+    test('hexadecimal ida e volta', () {
+      expect(TemaFicha.paraHex(0xff2b1414), '#2B1414');
+      expect(TemaFicha.deHex('#2b1414'), 0xff2b1414);
+      expect(TemaFicha.deHex('2B1414'), 0xff2b1414);
+      expect(TemaFicha.deHex('#12345'), isNull);
+      expect(TemaFicha.deHex('zzzzzz'), isNull);
+    });
+
+    test('troca uma cor e mantém as outras', () {
+      TemaFicha t = TemaFicha.padrao.comCor('textoCorpo', 0xff000000);
+      expect(t.textoCorpo, 0xff000000);
+      expect(t.cabecalhoPri, TemaFicha.padrao.cabecalhoPri);
+      expect(t == TemaFicha.padrao, isFalse);
+      expect(TemaFicha.fromMap(TemaFicha.padrao.toMap()), TemaFicha.padrao);
+    });
+
+    test('salva e carrega a escolha', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(await TemaFicha.carregar(), TemaFicha.padrao);
+      await TemaFicha.claro.salvar();
+      expect(await TemaFicha.carregar(), TemaFicha.claro);
+    });
+  });
+
   group('PDF no formato do modelo', () {
     test('linhas de NP e de totais', () {
       personagem.np = 11;
       personagem.habilidades.getItem("FOR")["valor"] = 5; // 10 pontos
-      expect(Printer.linhaNp(), 'NP 11 (10 / 165 pontos)');
+      expect(Printer.linhaNp(), 'NP 11');
+      expect(Printer.linhaDisponivel(), '10 / 165 pontos disponíveis (NP 11)');
       expect(
           Printer.linhaTotais(),
-          'Habilidades 10 + Defesas 0 + Vantagens 0 + Poderes 0 + '
-          'Perícias 0 : 10 pontos');
+          'Habilidades 10 + Defesas 0 + Perícias 0 + Vantagens 0 + '
+          'Poderes 0');
     });
 
     test('nomes das vantagens saem como no modelo', () {
@@ -213,15 +241,34 @@ void main() {
           'Rolamento Defensivo [4]');
     });
 
-    test('perícia: só as com graduação, no formato "Nome [grad] +total"', () {
-      expect(Printer.periciasImpressas(), isEmpty);
+    test('perícias: todas na tabela Nome, Total, Grad., Hab., Outros', () {
+      int quantidade = personagem.pericias.ListaPercias.length;
+      expect(Printer.linhasPericias().length, quantidade);
 
       Map pericia = personagem.pericias.ListaPercias.first;
       pericia["valor"] = 4;
-      List<Map> impressas = Printer.periciasImpressas();
-      expect(impressas.length, 1);
-      expect(Printer.textoPericia(impressas.first),
-          matches(RegExp(r'^.+ \[4\] [+-]\d+$')));
+      personagem.habilidades.getItem("${pericia["idHab"]}")["valor"] = 2;
+      expect(Printer.linhaPericia(pericia),
+          ["${pericia["nome"]}", '+6', '4', '${pericia["idHab"]} 2', '0']);
+    });
+
+    test('perícias com escopo ficam agrupadas sob o nome', () {
+      Map base = personagem.pericias.ListaPercias.first;
+      personagem.pericias.ListaPercias.addAll([
+        {...base, "nome": "Especialidade", "escopo": "Mágica", "valor": 2, "bonus": []},
+        {...base, "nome": "Especialidade", "escopo": "Ciências", "valor": 1, "bonus": []},
+      ]);
+      List<List<String>> linhas = Printer.linhasPericias();
+      int titulo = linhas.indexWhere((l) => l.length == 1);
+      expect(linhas[titulo], ['Especialidade']);
+      expect(linhas[titulo + 1][0], '· Ciências');
+      expect(linhas[titulo + 2][0], '· Mágica');
+    });
+
+    test('defesas e habilidades no formato do CAIO', () {
+      personagem.habilidades.getItem("AGI")["valor"] = 3;
+      expect(Printer.textoHabilidade(personagem.habilidades.getItem("AGI")), '3');
+      expect(Printer.textoDefesa('D001'), '+3');
     });
 
     test('rótulos e total dos pacotes', () async {
@@ -239,11 +286,14 @@ void main() {
         "class": "PacotesEfeitos",
         "efeitos": [a, b],
       };
-      expect(WidPdgPoderes.totalPacote(arranjo), 'Total: 11 pontos');
+      expect(WidPdgPoderes.custoPacote(arranjo), '11 pontos');
+      expect(WidPdgPoderes.removivelPacote(arranjo), '');
+      expect(WidPdgPoderes.removivelPacote({...arranjo, "removivel": 2}),
+          'Facilmente Removível');
 
       Map equipamento = {...arranjo, "tipo": "R", "efeito": "Equipamentos"};
-      expect(WidPdgPoderes.totalPacote(equipamento),
-          'Total: 14 pontos de equipamento');
+      expect(WidPdgPoderes.custoPacote(equipamento),
+          '14 pontos de equipamento');
     });
 
     test('gera o documento de uma ficha completa sem erro', () async {
@@ -282,9 +332,12 @@ void main() {
           "efeitos": [(await dano(3)).retornaObj()],
         });
 
-      Uint8List bytes = await (await Printer.montar(Uint8List(0))).save();
-      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-      expect(bytes.length, greaterThan(1000));
+      for (TemaFicha tema in TemaFicha.presets.values) {
+        Uint8List bytes =
+            await (await Printer.montar(Uint8List(0), tema: tema)).save();
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        expect(bytes.length, greaterThan(1000));
+      }
     });
   });
 }

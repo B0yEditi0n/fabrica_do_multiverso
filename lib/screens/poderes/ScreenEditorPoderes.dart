@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 
@@ -55,10 +56,18 @@ class _powerEditState extends State<powerEdit> {
   TextEditingController priCondica = TextEditingController();
   TextEditingController segCondica = TextEditingController();
   TextEditingController terCondica = TextEditingController();
-  
+
+  // Campo de graduação editável pelo teclado
+  TextEditingController inputGrad = TextEditingController();
+  final FocusNode focoGrad = FocusNode();
+
   @override
   void initState() {
     super.initState();
+    // Ao sair do campo, corrige valores inválidos/fora do limite
+    focoGrad.addListener(() {
+      if (!focoGrad.hasFocus && mounted) _confirmaGraduacaoDigitada();
+    });
     _startPower();
   }
 
@@ -79,6 +88,7 @@ class _powerEditState extends State<powerEdit> {
 
     setState(() {
       inputTextNomePoder.text = objPoder["nome"];
+      inputGrad.text = '$_grad';
 
       // Converte as Variáveis para texto
       txtAcao    = poder.returnStrAcao();
@@ -152,6 +162,8 @@ class _powerEditState extends State<powerEdit> {
     for (var controller in listInputOption) {
       controller.dispose();
     }
+    inputGrad.dispose();
+    focoGrad.dispose();
     super.dispose();
   }
 
@@ -205,7 +217,8 @@ class _powerEditState extends State<powerEdit> {
   int get _grad => (objPoder["graduacao"] as num?)?.toInt() ?? 0;
 
   // Grava a graduação escolhida no botão de números
-  void _defineGraduacao(int valor) {
+  // (atualizaCampo: false enquanto o usuário digita, para não mexer no cursor)
+  void _defineGraduacao(int valor, {bool atualizaCampo = true}) {
     setState(() {
       poder.setGrad(valor);
       objPoder = poder.retornaObj();
@@ -213,7 +226,30 @@ class _powerEditState extends State<powerEdit> {
       if (poder is EfeitoCrescimento) {
         caractAumentada = (poder as EfeitoCrescimento).returnBonusList();
       }
+      if (atualizaCampo) inputGrad.text = '$_grad';
     });
+  }
+
+  // Limites da graduação escolhível
+  static const int _gradMin = 1;
+  static const int _gradMax = 20;
+
+  // Enquanto digita: aplica só valores válidos dentro do limite
+  void _graduacaoDigitada(String texto) {
+    final int? valor = int.tryParse(texto);
+    if (valor != null && valor >= _gradMin && valor <= _gradMax && valor != _grad) {
+      _defineGraduacao(valor, atualizaCampo: false);
+    }
+  }
+
+  // Ao confirmar/sair do campo: ajusta ao limite e reescreve o texto
+  void _confirmaGraduacaoDigitada() {
+    final int? valor = int.tryParse(inputGrad.text);
+    if (valor == null) {
+      setState(() => inputGrad.text = '$_grad');
+      return;
+    }
+    _defineGraduacao(valor.clamp(_gradMin, _gradMax));
   }
 
   @override
@@ -317,18 +353,37 @@ class _powerEditState extends State<powerEdit> {
                                 IconButton(
                                   tooltip: 'Diminuir graduação',
                                   icon: const Icon(Icons.remove_circle_outline),
-                                  onPressed: _grad > 1
+                                  onPressed: _grad > _gradMin
                                     ? () => _defineGraduacao(_grad - 1)
                                     : null,
                                 ),
-                                Text('$_grad',
-                                  key: const Key('graduacaoPoder'),
-                                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                                // Campo editável pelo teclado (1 a 20)
+                                SizedBox(
+                                  width: 56,
+                                  child: TextField(
+                                    key: const Key('graduacaoPoder'),
+                                    controller: inputGrad,
+                                    focusNode: focoGrad,
+                                    textAlign: TextAlign.center,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                      LengthLimitingTextInputFormatter(2),
+                                    ],
+                                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                                    decoration: const InputDecoration(
+                                      isDense: true,
+                                      contentPadding: EdgeInsets.symmetric(vertical: 6),
+                                    ),
+                                    onChanged: _graduacaoDigitada,
+                                    onSubmitted: (_) => _confirmaGraduacaoDigitada(),
+                                  ),
                                 ),
                                 IconButton(
                                   tooltip: 'Aumentar graduação',
                                   icon: const Icon(Icons.add_circle_outline),
-                                  onPressed: _grad < 20
+                                  onPressed: _grad < _gradMax
                                     ? () => _defineGraduacao(_grad + 1)
                                     : null,
                                 ),

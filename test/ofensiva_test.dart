@@ -209,8 +209,11 @@ void main() {
           'Garras +12 (Dano 8, CD 23, Crítico 18-20)');
       expect(Ofensiva.resumo(linha("Desarmado")), 'Desarmado +12 (Dano 0, CD 15)');
       // O PDF consome a mesma linha
-      expect(Printer.textoAtaque(linha("Garras")),
-          'Acerto +12 | Dano 8 | Crítico 18-20');
+      expect(Printer.textoAtaque(linha("Garras")), 'Acerto +12 | Dano 8');
+      expect(Printer.textoDetalheAtaque(linha("Garras")),
+          'CD 23 Resistência | Crítico: 18-20');
+      expect(Printer.textoDetalheAtaque(linha("Desarmado")),
+          'CD 15 Resistência | Crítico: 20');
       expect(linha("Garras")["cdTexto"], '23 Resistência');
     });
 
