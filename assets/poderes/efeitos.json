@@ -10,7 +10,7 @@
         "class": "EfeitoAflicao",
         "modificadores":[
             {
-                "e_id": "EC001",
+                "m_id": "EC001",
                 "nome": "Condição Extra",
                 "fixo": false,
                 "custo_base": 1,
@@ -18,7 +18,7 @@
                 "desc": false
             },
             {
-                "e_id": "EC002",
+                "m_id": "EC002",
                 "nome": "Condição Variável 1ª (Apenas 1 Grau)",
                 "fixo": false,
                 "custo_base": 1,
@@ -26,7 +26,7 @@
                 "desc": true
             },
             {
-                "e_id": "EC003",
+                "m_id": "EC003",
                 "nome": "Condição Variável",
                 "fixo": false,
                 "custo_base": 2,
@@ -34,7 +34,7 @@
                 "desc": false
             },
             {
-                "e_id": "EC004",
+                "m_id": "EC004",
                 "nome": "Cumulativo",
                 "fixo": false,
                 "custo_base": 1,
@@ -42,7 +42,7 @@
                 "desc": false
             },
             {
-                "e_id": "EC005",
+                "m_id": "EC005",
                 "nome": "Progressivo",
                 "fixo": false,
                 "custo_base": 2,
@@ -50,7 +50,7 @@
                 "desc": false
             },
             {
-                "e_id": "EC006",
+                "m_id": "EC006",
                 "nome": "Recuperação Instantânea",
                 "fixo": false,
                 "custo_base": 2,
@@ -240,7 +240,7 @@
         "modificadores":[
             
             {
-                "e_id": "EC001",
+                "m_id": "EC001",
                 "nome": "Tipo",
                 "fixo": true,
                 "custo_base": -1,
@@ -688,7 +688,7 @@
         "class": "EfeitoOfensivo",
         "modificadores":[
             {
-                "e_id": "EC001",
+                "m_id": "EC001",
                 "nome": "Condição Extra",
                 "fixo": false,
                 "custo_base": 1,
@@ -696,7 +696,7 @@
                 "desc": false
             },
             {
-                "e_id": "EC002",
+                "m_id": "EC002",
                 "nome": "Ligação Sensorial",
                 "fixo": false,
                 "custo_base": 1,
@@ -704,7 +704,7 @@
                 "desc": false
             },
             {
-                "e_id": "EC003",
+                "m_id": "EC003",
                 "nome": "Sem Esforço",
                 "fixo": false,
                 "custo_base": 1,
@@ -712,7 +712,7 @@
                 "desc": false
             },
             {
-                "e_id": "FC001",
+                "m_id": "FC001",
                 "nome": "Dependente de Sentido",
                 "fixo": false,
                 "custo_base": -1,
@@ -720,7 +720,7 @@
                 "desc": true
             },
             {
-                "e_id": "FC002",
+                "m_id": "FC002",
                 "nome": "Limitado pelo Idioma",
                 "fixo": false,
                 "custo_base": -1,
@@ -728,7 +728,7 @@
                 "desc": false
             },
             {
-                "e_id": "FC003",
+                "m_id": "FC003",
                 "nome": "Limitado pelas Emoções",
                 "fixo": false,
                 "custo_base": -1,
@@ -736,7 +736,7 @@
                 "desc": false
             },
             {
-                "e_id": "FC004",
+                "m_id": "FC004",
                 "nome": "Limitado pela Ligação Sensorial",
                 "fixo": false,
                 "custo_base": -1,
@@ -744,7 +744,7 @@
                 "desc": false
             },
             {
-                "e_id": "FC005",
+                "m_id": "FC005",
                 "nome": "Limitado a Pensamentos Superficiais",
                 "fixo": false,
                 "custo_base": -1,
@@ -752,7 +752,7 @@
                 "desc": false
             },
             {
-                "e_id": "FC006",
+                "m_id": "FC006",
                 "nome": "Retroalimentação",
                 "fixo": false,
                 "custo_base": -1,
@@ -1403,7 +1403,7 @@
         "duracao": 3,
         "modificadores":[
             {
-                "e_id": "ES01",
+                "m_id": "ES01",
                 "nome": "Impenetrável",
                 "fixo": true,
                 "custo_base": 1,
@@ -1535,7 +1535,7 @@
         "desc": false,
         "modificadores":[
             {
-                "e_id": "E044",
+                "m_id": "E044",
                 "nome": "Limitado a Resistência",
                 "fixo": false,
                 "custo_base": -1,
@@ -1543,7 +1543,7 @@
                 "desc": false
             },
             {
-                "e_id": "E045",
+                "m_id": "E045",
                 "nome": "Impenetrável",
                 "fixo": true,
                 "custo_base": 1,
