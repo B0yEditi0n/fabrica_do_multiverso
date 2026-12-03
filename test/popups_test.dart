@@ -225,25 +225,27 @@ void main() {
   });
 
   group('B. Voltar do sistema não altera a ficha', () {
-    testWidgets('graduação continua igual', (tester) async {
+    testWidgets('botão de números ajusta a graduação sem popup', (tester) async {
       await usarTela(tester, const Size(360, 740));
       await abrirEditor(tester, "E013", "EfeitoDano", graduacao: 3);
       expect(poder.retornaObj()["graduacao"], 3);
-      await tocarNoEditor(tester, find.text('Dano 3'));
-      expect(find.text('Valor de Graduação'), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await assentar(tester);
+      await tocarNoEditor(tester, find.byTooltip('Aumentar graduação'));
+      expect(find.byType(Dialog), findsNothing);
+      expect(poder.retornaObj()["graduacao"], 4);
+      expect(find.text('Dano 4'), findsOneWidget);
+      await tocarNoEditor(tester, find.byTooltip('Diminuir graduação'));
+      await tocarNoEditor(tester, find.byTooltip('Diminuir graduação'));
+      expect(poder.retornaObj()["graduacao"], 2);
       expect(tester.takeException(), isNull);
-      expect(poder.retornaObj()["graduacao"], 3);
     });
 
-    testWidgets('graduação 0 não vira 1 ao voltar', (tester) async {
+    testWidgets('graduação 0 não diminui e sobe para 1', (tester) async {
       await usarTela(tester, const Size(360, 740));
       await abrirEditor(tester, "E013", "EfeitoDano", graduacao: 0);
-      await tocarNoEditor(tester, find.text('Dano 0'));
-      await tester.binding.handlePopRoute();
-      await assentar(tester);
+      await tocarNoEditor(tester, find.byTooltip('Diminuir graduação'));
       expect(poder.retornaObj()["graduacao"], 0);
+      await tocarNoEditor(tester, find.byTooltip('Aumentar graduação'));
+      expect(poder.retornaObj()["graduacao"], 1);
     });
 
     testWidgets('acerto continua igual', (tester) async {

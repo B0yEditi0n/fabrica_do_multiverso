@@ -201,6 +201,21 @@ class _powerEditState extends State<powerEdit> {
     });
   }
 
+  // Graduação atual (alguns efeitos não têm o campo)
+  int get _grad => (objPoder["graduacao"] as num?)?.toInt() ?? 0;
+
+  // Grava a graduação escolhida no botão de números
+  void _defineGraduacao(int valor) {
+    setState(() {
+      poder.setGrad(valor);
+      objPoder = poder.retornaObj();
+      // atualização de efeito crescimento
+      if (poder is EfeitoCrescimento) {
+        caractAumentada = (poder as EfeitoCrescimento).returnBonusList();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     // Voltar pelo botão do sistema também devolve o poder editado
@@ -263,44 +278,14 @@ class _powerEditState extends State<powerEdit> {
                       )
                     ),
                      
-                    TextButton(
-                      onPressed: () async => {
-                        // Garante que jogador não escolha graduações de efeitos de compra ou bonus
-                        if(poder is! EfeitoCompra 
-                        && poder.retornaObj()["class"] != "EfeitoBonus"){ 
-                          // Voltar do sistema devolve null: mantém a graduação
-                          poder.setGrad( await abrirPopup<int>(
-                            context,
-                            PoupInputIntValue(
-                              // Graduação 0 abre em 1 (sem gravar: o voltar mantém 0)
-                              intValue: objPoder["graduacao"] == 0 ? 1 : objPoder["graduacao"],
-                              titulo: 'Valor de Graduação',
-                              iniValor: 1,
-                            ),
-                          ) ?? objPoder["graduacao"] ),
-                          //! Atualiza a Lista de poderes
-                          setState(() {
-                            objPoder = poder.retornaObj();
-                            // ataualização de efeito crescimento
-                            if(poder is EfeitoCrescimento){
-                              EfeitoCrescimento efeitoCrescimento = poder as EfeitoCrescimento;
-                              setState(() {
-                                caractAumentada = efeitoCrescimento.returnBonusList();
-                              });
-                              
-                            }
-                          }) 
-                        }
-                      },
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
 
                       //
                       //# Efeito & Graduação
                       //
 
-                      child: Wrap(
-                        direction: Axis.vertical,
-                        alignment: WrapAlignment.center,
-                        children: [
+                      children: [
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -317,7 +302,34 @@ class _powerEditState extends State<powerEdit> {
                               ),
                             ],
                           ),
-                         
+
+                          // Botão de números da graduação
+                          // (efeitos de compra ou bônus não têm graduação escolhível)
+                          if(poder is! EfeitoCompra
+                          && objPoder["class"] != "EfeitoBonus")
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Diminuir graduação',
+                                  icon: const Icon(Icons.remove_circle_outline),
+                                  onPressed: _grad > 1
+                                    ? () => _defineGraduacao(_grad - 1)
+                                    : null,
+                                ),
+                                Text('$_grad',
+                                  key: const Key('graduacaoPoder'),
+                                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                                ),
+                                IconButton(
+                                  tooltip: 'Aumentar graduação',
+                                  icon: const Icon(Icons.add_circle_outline),
+                                  onPressed: _grad < 20
+                                    ? () => _defineGraduacao(_grad + 1)
+                                    : null,
+                                ),
+                              ],
+                            ),
 
                           // Check Box de Ataque
                           Visibility(
@@ -345,7 +357,6 @@ class _powerEditState extends State<powerEdit> {
                             )                        
                           ),
                         ],
-                      )
                     ),
                   ],
                 ),
