@@ -59,425 +59,425 @@
   "pericias": {
     "P001": {
       "nome": "Acrobacias",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Acrobacias"
     },
     "P002": {
       "nome": "Atletismo",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Atletismo"
     },
     "P003": {
       "nome": "Enganação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Engana%C3%A7%C3%A3o"
     },
     "P004": {
       "nome": "Furtividade",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Furtividade"
     },
     "P005": {
       "nome": "Intimidação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Intimida%C3%A7%C3%A3o"
     },
     "P006": {
       "nome": "Intuição",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Intui%C3%A7%C3%A3o"
     },
     "P007": {
       "nome": "Investigação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Investiga%C3%A7%C3%A3o"
     },
     "P008": {
       "nome": "Percepção",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Percep%C3%A7%C3%A3o"
     },
     "P009": {
       "nome": "Persuasão",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Persuas%C3%A3o"
     },
     "P010": {
       "nome": "Prestidigitação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Prestidigita%C3%A7%C3%A3o"
     },
     "P011": {
       "nome": "Tecnologia",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Tecnologia"
     },
     "P012": {
       "nome": "Tratamento",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Tratamento"
     },
     "P013": {
       "nome": "Veículos",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Ve%C3%ADculos"
     },
     "PA01": {
       "nome": "Ataque a Corpo-a-Corpo",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Combate_Corpo-a-corpo"
     },
     "PA02": {
       "nome": "Ataque a Distância",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Combate_%C3%80_Dist%C3%A2ncia"
     },
     "PA03": {
       "nome": "Especialidade de Intelecto",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Especialidade"
     },
     "PA04": {
       "nome": "Especialidade de Prontidão",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Especialidade"
     },
     "PA05": {
       "nome": "Especialidade de Presença",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Descri%C3%A7%C3%A3o_das_Per%C3%ADcias#Especialidade"
     }
   },
   "vantagens": {
     "V001": {
       "nome": "AÇÃO EM MOVIMENTO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#A%C3%87%C3%83O_EM_MOVIMENTO_(COMBATE)"
     },
     "V002": {
       "nome": "AGARRAR APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#AGARRAR_APRIMORADO_(COMBATE)"
     },
     "V003": {
       "nome": "AGARRAR PRECISO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#AGARRAR_PRECISO_(COMBATE)"
     },
     "V004": {
       "nome": "AGARRAR RÁPIDO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#AGARRAR_R%C3%81PIDO_(COMBATE)"
     },
     "V005": {
       "nome": "AMBIENTE FAVORITO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#AMBIENTE_FAVORITO_(COMBATE)"
     },
     "V006": {
       "nome": "ARMAÇÃO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ARMA%C3%87%C3%83O_(COMBATE,_GRADUADO)"
     },
     "V007": {
       "nome": "ARMAS IMPROVISADAS",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ARMAS_IMPROVISADAS_(COMBATE,_GRADUADO)"
     },
     "V008": {
       "nome": "ARTÍFICE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ART%C3%8DFICE_(PER%C3%8DCIA)"
     },
     "V009": {
       "nome": "ASSISTENTE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ASSISTENTE_(GERAL)_-_Super_Teams_Handbook"
     },
     "V010": {
       "nome": "ASSUSTAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ASSUSTAR_(PER%C3%8DCIA)"
     },
     "V011": {
       "nome": "ATAQUE À DISTÂNCIA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_%C3%80_DIST%C3%82NCIA_(COMBATE,_GRADUADO)"
     },
     "V012": {
       "nome": "ATAQUE ACURADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_ACURADO_(COMBATE)"
     },
     "V013": {
       "nome": "ATAQUE CORPO-A-CORPO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_CORPO-A-CORPO_(COMBATE,_GRADUADO)"
     },
     "V014": {
       "nome": "ATAQUE DE EQUIPE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_DE_EQUIPE_(COMBATE,_GRADUADO)_Super_Teams_Handbook"
     },
     "V016": {
       "nome": "ATAQUE DE EQUIPE VARIÁVEL",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_DE_EQUIPE_VARI%C3%81VEL_(COMBATE)_Super_Teams_Handbook"
     },
     "V018": {
       "nome": "ATAQUE DEFENSIVO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_DEFENSIVO_(COMBATE)"
     },
     "V019": {
       "nome": "ATAQUE DOMINÓ",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_DOMIN%C3%93_(COMBATE,_GRADUADO_[2])"
     },
     "V020": {
       "nome": "ATAQUE IMPRUDENTE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_IMPRUDENTE_(COMBATE)"
     },
     "V021": {
       "nome": "ATAQUE PODEROSO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_PODEROSO_(COMBATE)"
     },
     "V022": {
       "nome": "ATAQUE PRECISO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATAQUE_PRECISO_(COMBATE,_GRADUADO_[4])"
     },
     "V023": {
       "nome": "ATRAENTE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ATRAENTE_(PER%C3%8DCIA,_GRADUADO_[2])"
     },
     "V024": {
       "nome": "AVALIAÇÃO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#AVALIA%C3%87%C3%83O_(GERAL)"
     },
     "V025": {
       "nome": "BEM EQUIPADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#BEM_EQUIPADO_(GERAL,_GRADUADO)_Super_Teams_Handbook"
     },
     "V026": {
       "nome": "BEM INFORMADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#BEM_INFORMADO_(PER%C3%8DCIA)"
     },
     "V027": {
       "nome": "BEM RELACIONADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#BEM_RELACIONADO_(PER%C3%8DCIA)"
     },
     "V028": {
       "nome": "BENEFÍCIO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#BENEF%C3%8DCIO_(GERAL,_GRADUADO)"
     },
     "V029": {
       "nome": "CAPANGA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#CAPANGA_(GERAL,_GRADUADO)"
     },
     "V030": {
       "nome": "CÓDIGO DE EQUIPE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#C%C3%93DIGO_DE_EQUIPE_(PER%C3%8DCIA)_-_Super_Teams_Handbook"
     },
     "V031": {
       "nome": "CONTATOS",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#CONTATOS_(PER%C3%8DCIA)"
     },
     "V032": {
       "nome": "CRÍTICO APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#CR%C3%8DTICO_APRIMORADO_(COMBATE,_GRADUADO)"
     },
     "V033": {
       "nome": "DE PÉ",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DE_P%C3%89_(GERAL)"
     },
     "V034": {
       "nome": "DEFESA APRIMORADA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DEFESA_APRIMORADA_(COMBATE)"
     },
     "V035": {
       "nome": "DERRUBAR APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DERRUBAR_APRIMORADO_(COMBATE)"
     },
     "V036": {
       "nome": "DESARME",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DESARME_(FORTUNA,_GRADUADO_[10])_-_Hero_High"
     },
     "V037": {
       "nome": "DESARMAR APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DESARMAR_APRIMORADO_(COMBATE)"
     },
     "V038": {
       "nome": "DESTEMIDO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DESTEMIDO_(GERAL)"
     },
     "V039": {
       "nome": "DURO DE MATAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#DURO_DE_MATAR_(GERAL)"
     },
     "V040": {
       "nome": "EMPATIA COM ANIMAIS",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#EMPATIA_COM_ANIMAIS_(PER%C3%8DCIA)"
     },
     "V041": {
       "nome": "EQUIPAMENTO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#EQUIPAMENTO_(GERAL,_GRADUADO)"
     },
     "V042": {
       "nome": "ESCONDER-SE A PLENA VISTA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ESCONDER-SE_A_PLENA_VISTA_(PER%C3%8DCIA)"
     },
     "V043": {
       "nome": "ESFORÇO EXTRAORDINÁRIO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ESFOR%C3%87O_EXTRAORDIN%C3%81RIO_(GERAL)"
     },
     "V044": {
       "nome": "ESFORÇO SUPREMO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ESFOR%C3%87O_SUPREMO_(FORTUNA)"
     },
     "V045": {
       "nome": "ESQUIVA FABULOSA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ESQUIVA_FABULOSA_(COMBATE)"
     },
     "V046": {
       "nome": "ESTRANGULAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ESTRANGULAR_(COMBATE)"
     },
     "V047": {
       "nome": "EVASÃO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#EVAS%C3%83O_(COMBATE,_GRADUADO_[2])"
     },
     "V048": {
       "nome": "FASCINAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#FASCINAR_(PER%C3%8DCIA,_GRADUADO)"
     },
     "V049": {
       "nome": "FAZ-TUDO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#FAZ-TUDO_(PER%C3%8DCIA)"
     },
     "V050": {
       "nome": "FERRAMENTAS IMPROVISADAS",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#FERRAMENTAS_IMPROVISADAS_(PER%C3%8DCIA)"
     },
     "V051": {
       "nome": "FINTA ÁGIL",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#FINTA_%C3%81GIL_(PER%C3%8DCIA)"
     },
     "V052": {
       "nome": "IDIOMAS",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#IDIOMAS_(GERAL)"
     },
     "V053": {
       "nome": "IMOBILIZAR APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#IMOBILIZAR_APRIMORADO_(COMBATE)"
     },
     "V054": {
       "nome": "INICIATIVA APRIMORADA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#INICIATIVA_APRIMORADA_(COMBATE,_GRADUADO)"
     },
     "V055": {
       "nome": "INSPIRAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#INSPIRAR_(FORTUNA,_GRADUADO_[5])"
     },
     "V056": {
       "nome": "INTERPOR-SE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#INTERPOR-SE_(GERAL)"
     },
     "V057": {
       "nome": "INVENTOR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#INVENTOR_(PER%C3%8DCIA)"
     },
     "V058": {
       "nome": "LIDERANÇA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#LIDERAN%C3%87A_(FORTUNA)"
     },
     "V059": {
       "nome": "LUTA NO CHÃO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#LUTA_NO_CH%C3%83O_(COMBATE)"
     },
     "V060": {
       "nome": "MAESTRIA EM ARREMESSO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#MAESTRIA_EM_ARREMESSO_(COMBATE,_GRADUADO)"
     },
     "V061": {
       "nome": "MAESTRIA EM PERÍCIA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#MAESTRIA_EM_PER%C3%8DCIA_(PER%C3%8DCIA)"
     },
     "V062": {
       "nome": "MEMÓRIA EIDÉTICA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#MEM%C3%93RIA_EID%C3%89TICA_(GERAL)"
     },
     "V063": {
       "nome": "MANEIRO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#MANEIRO_(PER%C3%8DCIA_GRADUADO)_-_Hero_High"
     },
     "V064": {
       "nome": "MIRA APRIMORADA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#MIRA_APRIMORADA_(COMBATE)"
     },
     "V065": {
       "nome": "OPONENTE FAVORITO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#OPONENTE_FAVORITO_(PER%C3%8DCIA)"
     },
     "V066": {
       "nome": "ORIENTAÇÃO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ORIENTA%C3%87%C3%83O_(FORTUNA)_-_Super_Teams_Handbook"
     },
     "V067": {
       "nome": "PARCEIRO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#PARCEIRO_(GERAL,_GRADUADO)"
     },
     "V068": {
       "nome": "POTENCIAL DESCONHECIDO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#POTENCIAL_DESCONHECIDO_(SORTE)_-_Hero_High"
     },
     "V069": {
       "nome": "PRENDER ARMA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#PRENDER_ARMA_(COMBATE)"
     },
     "V070": {
       "nome": "QUEBRAR APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#QUEBRAR_APRIMORADO_(COMBATE)"
     },
     "V071": {
       "nome": "QUEBRAR ARMA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#QUEBRAR_ARMA_(COMBATE)"
     },
     "V072": {
       "nome": "RASTREAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#RASTREAR_(PER%C3%8DCIA)"
     },
     "V073": {
       "nome": "REDIRECIONAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#REDIRECIONAR_(COMBATE)"
     },
     "V074": {
       "nome": "RETENÇÃO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#RETEN%C3%87%C3%83O_(FORTUNA,_GRADUADO[6])_-_Hero_High"
     },
     "V075": {
       "nome": "REVIVENDO ATAQUE EM EQUIPE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#REVIVENDO_ATAQUE_EM_EQUIPE_(COMBATE)_-_Super_Teams_Handbook"
     },
     "V076": {
       "nome": "RITUALISTA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#RITUALISTA_(PER%C3%8DCIA)"
     },
     "V077": {
       "nome": "ROLAMENTO DEFENSIVO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ROLAMENTO_DEFENSIVO_(COMBATE,_GRADUADO)"
     },
     "V078": {
       "nome": "SAQUE RÁPIDO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#SAQUE_R%C3%81PIDO_(COMBATE)"
     },
     "V079": {
       "nome": "SEGUNDA CHANCE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#SEGUNDA_CHANCE_(GERAL,_GRADUADO)"
     },
     "V080": {
       "nome": "SORTE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#SORTE_(FORTUNA,_GRADUADO_[1/2_NP])"
     },
     "V081": {
       "nome": "SORTE DE PRINCIPIANTE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#SORTE_DE_PRINCIPIANTE_(FORTUNA)"
     },
     "V082": {
       "nome": "TOLERÂNCIA MAIOR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TOLER%C3%82NCIA_MAIOR_(GERAL)"
     },
     "V083": {
       "nome": "TONTEAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TONTEAR_(PER%C3%8DCIA,_GRADUA%C3%87%C3%95ES_[2])"
     },
     "V084": {
       "nome": "TOMAR INICIATIVA",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TOMAR_INICIATIVA_(FORTUNA)"
     },
     "V085": {
       "nome": "TRABALHO EM EQUIPE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TRABALHO_EM_EQUIPE_(GERAL)"
     },
     "V086": {
       "nome": "TRANSE",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TRANSE_(GERAL)"
     },
     "V087": {
       "nome": "TRATAMENTO APRIMORADO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TRATAMENTO_APRIMORADO_(PER%C3%8DCIA)_-_Super_Teams_Handbook"
     },
     "V088": {
       "nome": "TREINAMENTO TÁTICO",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#TREINAMENTO_T%C3%81TICO_(COMBATE)_-_Super_Teams_Handbook"
     },
     "V089": {
       "nome": "ZOMBAR",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vantagens#ZOMBAR_(PER%C3%8DCIA)"
     },
     "V090": {
       "nome": "VELOCIDADE DO PENSAMENTO",
@@ -487,175 +487,175 @@
   "efeitos": {
     "E001": {
       "nome": "Aflição",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Afli%C3%A7%C3%A3o"
     },
     "E002": {
       "nome": "Alongamento",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Alongamento"
     },
     "E003": {
       "nome": "Ambiente",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Ambiente"
     },
     "E004": {
       "nome": "Camuflagem",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Camuflagem"
     },
     "E005": {
       "nome": "Característica",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Caracter%C3%ADstica"
     },
     "E007": {
       "nome": "Compreender",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Compreender"
     },
     "E008": {
       "nome": "Comunicação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Comunica%C3%A7%C3%A3o"
     },
     "E009": {
       "nome": "Controle de Sorte",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Controle_de_Sorte"
     },
     "E011": {
       "nome": "Criar",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Criar"
     },
     "E012": {
       "nome": "Cura",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Cura"
     },
     "E013": {
       "nome": "Dano",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Dano"
     },
     "E014": {
       "nome": "Deflexão",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Deflex%C3%A3o"
     },
     "E016": {
       "nome": "Enfraquecer",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Enfraquecer"
     },
     "E017": {
       "nome": "Escavação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Escava%C3%A7%C3%A3o"
     },
     "E018": {
       "nome": "Ilusão",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Ilus%C3%A3o"
     },
     "E019": {
       "nome": "Imortalidade",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Imortalidade"
     },
     "E020": {
       "nome": "Imunidade",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Imunidade"
     },
     "E021": {
       "nome": "Intangibilidade",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Intangibilidade"
     },
     "E022": {
       "nome": "Invocar",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Invocar"
     },
     "E023": {
       "nome": "Leitura Mental",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Leitura_Mental"
     },
     "E024": {
       "nome": "Membros Extras",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Membros_Extras"
     },
     "E025": {
       "nome": "Morfar",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Morfar"
     },
     "E026": {
       "nome": "Mover Objetos",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Mover_Objetos"
     },
     "E027": {
       "nome": "Movimento",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Movimento"
     },
     "E028": {
       "nome": "Natação",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Nata%C3%A7%C3%A3o"
     },
     "E029": {
       "nome": "Nulificar",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Nulificar"
     },
     "E031": {
       "nome": "Rapidez",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Rapidez"
     },
     "E032": {
       "nome": "Regeneração",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Regenera%C3%A7%C3%A3o"
     },
     "E033": {
       "nome": "Salto",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Salto"
     },
     "E034": {
       "nome": "Sentido Remoto",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Sentido_Remoto"
     },
     "E035": {
       "nome": "Sentidos",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Sentidos"
     },
     "E036": {
       "nome": "Teleporte",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Teleporte"
     },
     "E037": {
       "nome": "Transformar",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Transformar"
     },
     "E038": {
       "nome": "Variável",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Vari%C3%A1vel"
     },
     "E039": {
       "nome": "Velocidade",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Velocidade"
     },
     "E040": {
       "nome": "Voo",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Voo"
     },
     "PB01": {
       "nome": "Habilidade Aumentada",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Caracter%C3%ADstica_Aumentada"
     },
     "PB02": {
       "nome": "Defesa Aumentada",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Caracter%C3%ADstica_Aumentada"
     },
     "PB03": {
       "nome": "Vantagem Aumentada",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Caracter%C3%ADstica_Aumentada"
     },
     "PB04": {
       "nome": "Perícia Aumentada",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Caracter%C3%ADstica_Aumentada"
     },
     "PB05": {
       "nome": "Crescimento",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Crescimento"
     },
     "PB06": {
       "nome": "Encolhimento",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Encolhimento"
     },
     "E030": {
       "nome": "Proteção",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Prote%C3%A7%C3%A3o"
     }
   },
   "pacotes": {
@@ -669,15 +669,15 @@
     },
     "P003": {
       "nome": "Efeitos Alternativos",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Modificadores#Efeito_Alternativo"
     },
     "P004": {
       "nome": "Efeitos Alternativos Dinamicos",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Modificadores#Efeito_Alternativo"
     },
     "P005": {
       "nome": "Efeitos Ligados",
-      "url": ""
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Modificadores#Ligado"
     }
   }
 }
