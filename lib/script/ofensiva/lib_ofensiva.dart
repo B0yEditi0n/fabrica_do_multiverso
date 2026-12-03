@@ -62,7 +62,7 @@ class Ofensiva {
         p["modificadores"].forEach((m) => {
           print((m["grad"] > 1 ? {m["grad"]} : "")),
           
-          listModificadores.add(m["nome"] + ((m["grad"] > 1 ? {m["grad"]} : "")))
+          listModificadores.add("${m["nome"]}${((m["grad"] > 1 ? {m["grad"]} : ""))}")
         });
       }
       
