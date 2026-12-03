@@ -16,6 +16,7 @@ class Ofensiva {
     List poderes = [];
     poderes.addAll(personagem.pericias.returnOfensiveEfeitos(1));
     poderes.addAll(personagem.pericias.returnOfensiveEfeitos(2));
+    poderes.addAll(personagem.pericias.returnOfensiveEfeitos(3));
 
     List nativos = poderes
         .where((p) => p["noPower"] == true)
@@ -36,7 +37,8 @@ class Ofensiva {
   static int _vantagem(String id) {
     List vantagens = personagem.vantagens.listaVantagens;
     if (!vantagens.any((v) => v["id"] == id)) return 0;
-    return Vantagem().init(vantagens.firstWhere((v) => v["id"] == id))
+    return Vantagem()
+        .init(vantagens.firstWhere((v) => v["id"] == id))
         .returnTotalGrad();
   }
 
@@ -54,6 +56,16 @@ class Ofensiva {
 
     List<Map> saida = [];
     for (Map p in ataques()) {
+      // Processamento de Modificadores
+      List<String> listModificadores = [];
+      if(p["modificadores"] != null){
+        p["modificadores"].forEach((m) => {
+          print((m["grad"] > 1 ? {m["grad"]} : "")),
+          
+          listModificadores.add(m["nome"] + ((m["grad"] > 1 ? {m["grad"]} : "")))
+        });
+      }
+      
       // Desarmado / Arremesso: não vêm de um poder cadastrado
       if (p["noPower"] == true) {
         bool ePerto = p["idCriacao"] == "F1";
@@ -110,6 +122,7 @@ class Ofensiva {
         "cdTexto": cdTexto,
         "ameaca": ameaca,
         "critico": EfeitoOfensivo.textoCritico(ameaca),
+        "modificadores": listModificadores.join(', '),
       });
     }
     return saida;

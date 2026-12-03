@@ -585,6 +585,7 @@ class Printer {
               pw.TextSpan(text: _acerto(linha)),
               const pw.TextSpan(text: ' | '),
               pw.TextSpan(text: "${linha["efeito"]}", style: negrito),
+              (linha["modificadores"] != null) ? pw.TextSpan(text: " ${linha["modificadores"]}") : const pw.TextSpan(text: ''),
             ]),
           ),
           pw.RichText(

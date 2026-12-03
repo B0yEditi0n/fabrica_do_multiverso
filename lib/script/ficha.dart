@@ -1181,8 +1181,8 @@ class ManipulaPericias {
           // OU: Efeitos Convetidos em Ofensivo
           || p["defAtaque"] == true)
 
-          // E: Alance sendo pero ou a ditância
-          && [1, 2].contains(p["alcance"]))
+          // E: Alance sendo pero ou a ditância e percepção
+          && [1, 2, 3].contains(p["alcance"]))
         .toList()
       );
 
