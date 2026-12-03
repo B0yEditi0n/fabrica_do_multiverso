@@ -289,11 +289,15 @@ class _powerEditState extends State<powerEdit> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('${objPoder["efeito"]} ${objPoder["graduacao"]}',
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                )
+                              // Flexible: nomes longos quebram linha em telas estreitas
+                              Flexible(
+                                child: Text('${objPoder["efeito"]} ${objPoder["graduacao"]}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                  )
+                                ),
                               ),
                               BotaoAjuda(
                                 modulo: BotaoAjuda.moduloPoder(objPoder["e_id"]),
