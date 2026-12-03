@@ -3,6 +3,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:fabrica_do_multiverso/screens/components/dropdown_com_busca.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
 
 // Biblioteca de Pericias
@@ -118,7 +119,10 @@ class _PopUpAddSkillState extends State<PopUpAddSkill> {
               
               //? Input de Perícia
               widget.obj.isEmpty ?
-              DropdownComBusca<Map>(
+              Row(
+                children: [
+                Expanded(
+                child: DropdownComBusca<Map>(
                 opcoes: periciaListAdd.map((value) => OpcaoDropdown<Map>(
                   valor: value,
                   rotulo: value["nome"].toString(),
@@ -138,6 +142,11 @@ class _PopUpAddSkillState extends State<PopUpAddSkill> {
                     });
                   }
                 },
+                ),
+                ),
+                // Ajuda da regra da perícia selecionada
+                BotaoAjuda(modulo: 'pericias', id: periciaSelecionada["id"]),
+                ],
               ): const SizedBox(),
           
               //? Perícia baseada ou Poderes selecionado

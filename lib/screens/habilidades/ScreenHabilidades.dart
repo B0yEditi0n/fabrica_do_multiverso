@@ -1,5 +1,6 @@
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:flutter/material.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:flutter/services.dart';
 
 // Biblioteca de Habilidades
@@ -106,9 +107,15 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      listHabilidade[index]["nome"],
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          listHabilidade[index]["nome"],
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        BotaoAjuda(modulo: 'habilidades', id: listHabilidade[index]["id"]),
+                      ],
                     ),
                     TextField(
                       controller: listInputs[index],

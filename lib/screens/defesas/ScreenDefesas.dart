@@ -1,5 +1,6 @@
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:flutter/material.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:flutter/services.dart';
 
 // Biblioteca de Defesas
@@ -99,7 +100,13 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(listDefesa[index]["nome"]),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(listDefesa[index]["nome"]),
+                          BotaoAjuda(modulo: 'defesas', id: listDefesa[index]["id"]),
+                        ],
+                      ),
                       const SizedBox(height: 10),
                       Row(
                         spacing: 10,

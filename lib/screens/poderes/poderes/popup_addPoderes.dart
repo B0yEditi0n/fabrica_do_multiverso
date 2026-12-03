@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fabrica_do_multiverso/screens/components/dropdown_com_busca.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:flutter/services.dart'; 
 import 'dart:convert';
 
@@ -120,20 +121,31 @@ class _DynamicDialogState extends State<DynamicDialog> {
 
             const SizedBox(height: 15,),
 
-            DropdownComBusca<String>(
-              opcoes: efeitos.map((value) => OpcaoDropdown<String>(
-                valor: value["e_id"].toString(),
-                rotulo: value["efeito"].toString(),
-              )).toList(),
-              valor: efeitoSelecionado.isEmpty ? null : efeitoSelecionado,
-              aoMudar: (value) {
-                setState(() {
-                  efeitoSelecionado = value;
-                  // Atualiza o selecionado
-                  int index = efeitos.indexWhere((mod) => mod["e_id"] == efeitoSelecionado);
-                  if(index >= 0) objEfeito = efeitos[index];
-                });
-              },
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownComBusca<String>(
+                    opcoes: efeitos.map((value) => OpcaoDropdown<String>(
+                      valor: value["e_id"].toString(),
+                      rotulo: value["efeito"].toString(),
+                    )).toList(),
+                    valor: efeitoSelecionado.isEmpty ? null : efeitoSelecionado,
+                    aoMudar: (value) {
+                      setState(() {
+                        efeitoSelecionado = value;
+                        // Atualiza o selecionado
+                        int index = efeitos.indexWhere((mod) => mod["e_id"] == efeitoSelecionado);
+                        if(index >= 0) objEfeito = efeitos[index];
+                      });
+                    },
+                  ),
+                ),
+                // Ajuda da regra do efeito/pacote selecionado
+                BotaoAjuda(
+                  modulo: BotaoAjuda.moduloPoder(efeitoSelecionado),
+                  id: efeitoSelecionado.isEmpty ? null : efeitoSelecionado,
+                ),
+              ],
             )
           ]
         )

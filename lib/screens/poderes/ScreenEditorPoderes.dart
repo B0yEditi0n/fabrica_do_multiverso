@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 
 // Instancia de Poderes
@@ -300,11 +301,21 @@ class _powerEditState extends State<powerEdit> {
                         direction: Axis.vertical,
                         alignment: WrapAlignment.center,
                         children: [
-                          Text('${objPoder["efeito"]} ${objPoder["graduacao"]}',
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            )
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('${objPoder["efeito"]} ${objPoder["graduacao"]}',
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                )
+                              ),
+                              BotaoAjuda(
+                                modulo: BotaoAjuda.moduloPoder(objPoder["e_id"]),
+                                id: objPoder["e_id"],
+                                tamanho: 22,
+                              ),
+                            ],
                           ),
                          
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 import 'package:flutter/services.dart'; 
 // Bibliotecas
@@ -113,6 +114,7 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
                                   textAlign: TextAlign.center,
                                 )
                               ),
+                              BotaoAjuda(modulo: 'vantagens', id: addVantagens[index]["id"]),
                               IconButton(
                               icon: const  Icon(Icons.delete),
                               onPressed: () =>{  

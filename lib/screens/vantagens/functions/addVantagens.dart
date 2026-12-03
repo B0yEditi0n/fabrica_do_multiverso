@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:fabrica_do_multiverso/screens/components/dropdown_com_busca.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 
 // Biblioteca de Pericias
 import 'package:fabrica_do_multiverso/script/vantagens/lib_vantagens.dart';
@@ -82,18 +83,26 @@ class _PopUpAddVantagemState extends State<PopUpAddVantagem> {
           children: [
             //? Seleciona a Vantagem
             widget.obj.isEmpty ?
-            DropdownComBusca<Map>(
-              opcoes: repertorioVantagens.map((value) => OpcaoDropdown<Map>(
-                valor: value,
-                rotulo: value["nome"].toString(),
-              )).toList(),
-              valor: semVantagem ? null : selectVantagem,
-              aoMudar: (value) {
-                setState(() {
-                  selectVantagem = value;
-                });
-                _defineGraduacao(1);
-              },
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownComBusca<Map>(
+                    opcoes: repertorioVantagens.map((value) => OpcaoDropdown<Map>(
+                      valor: value,
+                      rotulo: value["nome"].toString(),
+                    )).toList(),
+                    valor: semVantagem ? null : selectVantagem,
+                    aoMudar: (value) {
+                      setState(() {
+                        selectVantagem = value;
+                      });
+                      _defineGraduacao(1);
+                    },
+                  ),
+                ),
+                // Ajuda da regra da vantagem selecionada
+                BotaoAjuda(modulo: 'vantagens', id: semVantagem ? null : selectVantagem["id"]),
+              ],
             ) : const SizedBox(),
 
             const SizedBox(height: 15),

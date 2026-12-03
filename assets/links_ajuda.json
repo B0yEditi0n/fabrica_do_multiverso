@@ -1,0 +1,683 @@
+{
+  "_instrucoes": "Preencha 'url' com o link da regra. Botão '?' só aparece quando 'url' não está vazio. Não altere as chaves (IDs).",
+  "habilidades": {
+    "FOR": {
+      "nome": "Força",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#For%C3%A7a_(FOR)"
+    },
+    "VIG": {
+      "nome": "Vigor",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Vigor_(VIG)"
+    },
+    "AGI": {
+      "nome": "Agilidade",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Agilidade_(AGI)"
+    },
+    "DES": {
+      "nome": "Destreza",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Destreza_(DES)"
+    },
+    "LUT": {
+      "nome": "Luta",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Luta_(LUT)"
+    },
+    "INT": {
+      "nome": "Intelecto",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Intelecto_(INT)"
+    },
+    "PRO": {
+      "nome": "Prontidão",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Prontid%C3%A3o_(PRO)"
+    },
+    "PRE": {
+      "nome": "Presença",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Habilidades#Presen%C3%A7a_(PRE)"
+    }
+  },
+  "defesas": {
+    "D001": {
+      "nome": "Esquiva",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Defesas_e_Iniciativa#Esquiva"
+    },
+    "D002": {
+      "nome": "Aparar",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Defesas_e_Iniciativa#Aparar"
+    },
+    "D003": {
+      "nome": "Fortitude",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Defesas_e_Iniciativa#Fortitude"
+    },
+    "D004": {
+      "nome": "Resistência",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Defesas_e_Iniciativa#Resist%C3%AAncia"
+    },
+    "D005": {
+      "nome": "Vontade",
+      "url": "https://mutantes-malfeitores-open-game-content.fandom.com/pt-br/wiki/Defesas_e_Iniciativa#Vontade"
+    }
+  },
+  "pericias": {
+    "P001": {
+      "nome": "Acrobacias",
+      "url": ""
+    },
+    "P002": {
+      "nome": "Atletismo",
+      "url": ""
+    },
+    "P003": {
+      "nome": "Enganação",
+      "url": ""
+    },
+    "P004": {
+      "nome": "Furtividade",
+      "url": ""
+    },
+    "P005": {
+      "nome": "Intimidação",
+      "url": ""
+    },
+    "P006": {
+      "nome": "Intuição",
+      "url": ""
+    },
+    "P007": {
+      "nome": "Investigação",
+      "url": ""
+    },
+    "P008": {
+      "nome": "Percepção",
+      "url": ""
+    },
+    "P009": {
+      "nome": "Persuasão",
+      "url": ""
+    },
+    "P010": {
+      "nome": "Prestidigitação",
+      "url": ""
+    },
+    "P011": {
+      "nome": "Tecnologia",
+      "url": ""
+    },
+    "P012": {
+      "nome": "Tratamento",
+      "url": ""
+    },
+    "P013": {
+      "nome": "Veículos",
+      "url": ""
+    },
+    "PA01": {
+      "nome": "Ataque a Corpo-a-Corpo",
+      "url": ""
+    },
+    "PA02": {
+      "nome": "Ataque a Distância",
+      "url": ""
+    },
+    "PA03": {
+      "nome": "Especialidade de Intelecto",
+      "url": ""
+    },
+    "PA04": {
+      "nome": "Especialidade de Prontidão",
+      "url": ""
+    },
+    "PA05": {
+      "nome": "Especialidade de Presença",
+      "url": ""
+    }
+  },
+  "vantagens": {
+    "V001": {
+      "nome": "AÇÃO EM MOVIMENTO",
+      "url": ""
+    },
+    "V002": {
+      "nome": "AGARRAR APRIMORADO",
+      "url": ""
+    },
+    "V003": {
+      "nome": "AGARRAR PRECISO",
+      "url": ""
+    },
+    "V004": {
+      "nome": "AGARRAR RÁPIDO",
+      "url": ""
+    },
+    "V005": {
+      "nome": "AMBIENTE FAVORITO",
+      "url": ""
+    },
+    "V006": {
+      "nome": "ARMAÇÃO",
+      "url": ""
+    },
+    "V007": {
+      "nome": "ARMAS IMPROVISADAS",
+      "url": ""
+    },
+    "V008": {
+      "nome": "ARTÍFICE",
+      "url": ""
+    },
+    "V009": {
+      "nome": "ASSISTENTE",
+      "url": ""
+    },
+    "V010": {
+      "nome": "ASSUSTAR",
+      "url": ""
+    },
+    "V011": {
+      "nome": "ATAQUE À DISTÂNCIA",
+      "url": ""
+    },
+    "V012": {
+      "nome": "ATAQUE ACURADO",
+      "url": ""
+    },
+    "V013": {
+      "nome": "ATAQUE CORPO-A-CORPO",
+      "url": ""
+    },
+    "V014": {
+      "nome": "ATAQUE DE EQUIPE",
+      "url": ""
+    },
+    "V016": {
+      "nome": "ATAQUE DE EQUIPE VARIÁVEL",
+      "url": ""
+    },
+    "V018": {
+      "nome": "ATAQUE DEFENSIVO",
+      "url": ""
+    },
+    "V019": {
+      "nome": "ATAQUE DOMINÓ",
+      "url": ""
+    },
+    "V020": {
+      "nome": "ATAQUE IMPRUDENTE",
+      "url": ""
+    },
+    "V021": {
+      "nome": "ATAQUE PODEROSO",
+      "url": ""
+    },
+    "V022": {
+      "nome": "ATAQUE PRECISO",
+      "url": ""
+    },
+    "V023": {
+      "nome": "ATRAENTE",
+      "url": ""
+    },
+    "V024": {
+      "nome": "AVALIAÇÃO",
+      "url": ""
+    },
+    "V025": {
+      "nome": "BEM EQUIPADO",
+      "url": ""
+    },
+    "V026": {
+      "nome": "BEM INFORMADO",
+      "url": ""
+    },
+    "V027": {
+      "nome": "BEM RELACIONADO",
+      "url": ""
+    },
+    "V028": {
+      "nome": "BENEFÍCIO",
+      "url": ""
+    },
+    "V029": {
+      "nome": "CAPANGA",
+      "url": ""
+    },
+    "V030": {
+      "nome": "CÓDIGO DE EQUIPE",
+      "url": ""
+    },
+    "V031": {
+      "nome": "CONTATOS",
+      "url": ""
+    },
+    "V032": {
+      "nome": "CRÍTICO APRIMORADO",
+      "url": ""
+    },
+    "V033": {
+      "nome": "DE PÉ",
+      "url": ""
+    },
+    "V034": {
+      "nome": "DEFESA APRIMORADA",
+      "url": ""
+    },
+    "V035": {
+      "nome": "DERRUBAR APRIMORADO",
+      "url": ""
+    },
+    "V036": {
+      "nome": "DESARME",
+      "url": ""
+    },
+    "V037": {
+      "nome": "DESARMAR APRIMORADO",
+      "url": ""
+    },
+    "V038": {
+      "nome": "DESTEMIDO",
+      "url": ""
+    },
+    "V039": {
+      "nome": "DURO DE MATAR",
+      "url": ""
+    },
+    "V040": {
+      "nome": "EMPATIA COM ANIMAIS",
+      "url": ""
+    },
+    "V041": {
+      "nome": "EQUIPAMENTO",
+      "url": ""
+    },
+    "V042": {
+      "nome": "ESCONDER-SE A PLENA VISTA",
+      "url": ""
+    },
+    "V043": {
+      "nome": "ESFORÇO EXTRAORDINÁRIO",
+      "url": ""
+    },
+    "V044": {
+      "nome": "ESFORÇO SUPREMO",
+      "url": ""
+    },
+    "V045": {
+      "nome": "ESQUIVA FABULOSA",
+      "url": ""
+    },
+    "V046": {
+      "nome": "ESTRANGULAR",
+      "url": ""
+    },
+    "V047": {
+      "nome": "EVASÃO",
+      "url": ""
+    },
+    "V048": {
+      "nome": "FASCINAR",
+      "url": ""
+    },
+    "V049": {
+      "nome": "FAZ-TUDO",
+      "url": ""
+    },
+    "V050": {
+      "nome": "FERRAMENTAS IMPROVISADAS",
+      "url": ""
+    },
+    "V051": {
+      "nome": "FINTA ÁGIL",
+      "url": ""
+    },
+    "V052": {
+      "nome": "IDIOMAS",
+      "url": ""
+    },
+    "V053": {
+      "nome": "IMOBILIZAR APRIMORADO",
+      "url": ""
+    },
+    "V054": {
+      "nome": "INICIATIVA APRIMORADA",
+      "url": ""
+    },
+    "V055": {
+      "nome": "INSPIRAR",
+      "url": ""
+    },
+    "V056": {
+      "nome": "INTERPOR-SE",
+      "url": ""
+    },
+    "V057": {
+      "nome": "INVENTOR",
+      "url": ""
+    },
+    "V058": {
+      "nome": "LIDERANÇA",
+      "url": ""
+    },
+    "V059": {
+      "nome": "LUTA NO CHÃO",
+      "url": ""
+    },
+    "V060": {
+      "nome": "MAESTRIA EM ARREMESSO",
+      "url": ""
+    },
+    "V061": {
+      "nome": "MAESTRIA EM PERÍCIA",
+      "url": ""
+    },
+    "V062": {
+      "nome": "MEMÓRIA EIDÉTICA",
+      "url": ""
+    },
+    "V063": {
+      "nome": "MANEIRO",
+      "url": ""
+    },
+    "V064": {
+      "nome": "MIRA APRIMORADA",
+      "url": ""
+    },
+    "V065": {
+      "nome": "OPONENTE FAVORITO",
+      "url": ""
+    },
+    "V066": {
+      "nome": "ORIENTAÇÃO",
+      "url": ""
+    },
+    "V067": {
+      "nome": "PARCEIRO",
+      "url": ""
+    },
+    "V068": {
+      "nome": "POTENCIAL DESCONHECIDO",
+      "url": ""
+    },
+    "V069": {
+      "nome": "PRENDER ARMA",
+      "url": ""
+    },
+    "V070": {
+      "nome": "QUEBRAR APRIMORADO",
+      "url": ""
+    },
+    "V071": {
+      "nome": "QUEBRAR ARMA",
+      "url": ""
+    },
+    "V072": {
+      "nome": "RASTREAR",
+      "url": ""
+    },
+    "V073": {
+      "nome": "REDIRECIONAR",
+      "url": ""
+    },
+    "V074": {
+      "nome": "RETENÇÃO",
+      "url": ""
+    },
+    "V075": {
+      "nome": "REVIVENDO ATAQUE EM EQUIPE",
+      "url": ""
+    },
+    "V076": {
+      "nome": "RITUALISTA",
+      "url": ""
+    },
+    "V077": {
+      "nome": "ROLAMENTO DEFENSIVO",
+      "url": ""
+    },
+    "V078": {
+      "nome": "SAQUE RÁPIDO",
+      "url": ""
+    },
+    "V079": {
+      "nome": "SEGUNDA CHANCE",
+      "url": ""
+    },
+    "V080": {
+      "nome": "SORTE",
+      "url": ""
+    },
+    "V081": {
+      "nome": "SORTE DE PRINCIPIANTE",
+      "url": ""
+    },
+    "V082": {
+      "nome": "TOLERÂNCIA MAIOR",
+      "url": ""
+    },
+    "V083": {
+      "nome": "TONTEAR",
+      "url": ""
+    },
+    "V084": {
+      "nome": "TOMAR INICIATIVA",
+      "url": ""
+    },
+    "V085": {
+      "nome": "TRABALHO EM EQUIPE",
+      "url": ""
+    },
+    "V086": {
+      "nome": "TRANSE",
+      "url": ""
+    },
+    "V087": {
+      "nome": "TRATAMENTO APRIMORADO",
+      "url": ""
+    },
+    "V088": {
+      "nome": "TREINAMENTO TÁTICO",
+      "url": ""
+    },
+    "V089": {
+      "nome": "ZOMBAR",
+      "url": ""
+    },
+    "V090": {
+      "nome": "VELOCIDADE DO PENSAMENTO",
+      "url": ""
+    }
+  },
+  "efeitos": {
+    "E001": {
+      "nome": "Aflição",
+      "url": ""
+    },
+    "E002": {
+      "nome": "Alongamento",
+      "url": ""
+    },
+    "E003": {
+      "nome": "Ambiente",
+      "url": ""
+    },
+    "E004": {
+      "nome": "Camuflagem",
+      "url": ""
+    },
+    "E005": {
+      "nome": "Característica",
+      "url": ""
+    },
+    "E007": {
+      "nome": "Compreender",
+      "url": ""
+    },
+    "E008": {
+      "nome": "Comunicação",
+      "url": ""
+    },
+    "E009": {
+      "nome": "Controle de Sorte",
+      "url": ""
+    },
+    "E011": {
+      "nome": "Criar",
+      "url": ""
+    },
+    "E012": {
+      "nome": "Cura",
+      "url": ""
+    },
+    "E013": {
+      "nome": "Dano",
+      "url": ""
+    },
+    "E014": {
+      "nome": "Deflexão",
+      "url": ""
+    },
+    "E016": {
+      "nome": "Enfraquecer",
+      "url": ""
+    },
+    "E017": {
+      "nome": "Escavação",
+      "url": ""
+    },
+    "E018": {
+      "nome": "Ilusão",
+      "url": ""
+    },
+    "E019": {
+      "nome": "Imortalidade",
+      "url": ""
+    },
+    "E020": {
+      "nome": "Imunidade",
+      "url": ""
+    },
+    "E021": {
+      "nome": "Intangibilidade",
+      "url": ""
+    },
+    "E022": {
+      "nome": "Invocar",
+      "url": ""
+    },
+    "E023": {
+      "nome": "Leitura Mental",
+      "url": ""
+    },
+    "E024": {
+      "nome": "Membros Extras",
+      "url": ""
+    },
+    "E025": {
+      "nome": "Morfar",
+      "url": ""
+    },
+    "E026": {
+      "nome": "Mover Objetos",
+      "url": ""
+    },
+    "E027": {
+      "nome": "Movimento",
+      "url": ""
+    },
+    "E028": {
+      "nome": "Natação",
+      "url": ""
+    },
+    "E029": {
+      "nome": "Nulificar",
+      "url": ""
+    },
+    "E031": {
+      "nome": "Rapidez",
+      "url": ""
+    },
+    "E032": {
+      "nome": "Regeneração",
+      "url": ""
+    },
+    "E033": {
+      "nome": "Salto",
+      "url": ""
+    },
+    "E034": {
+      "nome": "Sentido Remoto",
+      "url": ""
+    },
+    "E035": {
+      "nome": "Sentidos",
+      "url": ""
+    },
+    "E036": {
+      "nome": "Teleporte",
+      "url": ""
+    },
+    "E037": {
+      "nome": "Transformar",
+      "url": ""
+    },
+    "E038": {
+      "nome": "Variável",
+      "url": ""
+    },
+    "E039": {
+      "nome": "Velocidade",
+      "url": ""
+    },
+    "E040": {
+      "nome": "Voo",
+      "url": ""
+    },
+    "PB01": {
+      "nome": "Habilidade Aumentada",
+      "url": ""
+    },
+    "PB02": {
+      "nome": "Defesa Aumentada",
+      "url": ""
+    },
+    "PB03": {
+      "nome": "Vantagem Aumentada",
+      "url": ""
+    },
+    "PB04": {
+      "nome": "Perícia Aumentada",
+      "url": ""
+    },
+    "PB05": {
+      "nome": "Crescimento",
+      "url": ""
+    },
+    "PB06": {
+      "nome": "Encolhimento",
+      "url": ""
+    },
+    "E030": {
+      "nome": "Proteção",
+      "url": ""
+    }
+  },
+  "pacotes": {
+    "P001": {
+      "nome": "Pacotes de Efeitos",
+      "url": ""
+    },
+    "P002": {
+      "nome": "Equipamentos",
+      "url": ""
+    },
+    "P003": {
+      "nome": "Efeitos Alternativos",
+      "url": ""
+    },
+    "P004": {
+      "nome": "Efeitos Alternativos Dinamicos",
+      "url": ""
+    },
+    "P005": {
+      "nome": "Efeitos Ligados",
+      "url": ""
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 import 'package:flutter/services.dart';
 
@@ -153,13 +154,21 @@ class _ScreenPericiasState extends State<ScreenPericias> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
 
-                                Text(
-                                  listaPercias[index]["escopo"] != null
-                                    ? "${listaPercias[index]["nome"]}: (${listaPercias[index]["escopo"]})"
-                                    : listaPercias[index]["nome"],
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        listaPercias[index]["escopo"] != null
+                                          ? "${listaPercias[index]["nome"]}: (${listaPercias[index]["escopo"]})"
+                                          : listaPercias[index]["nome"],
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    BotaoAjuda(modulo: 'pericias', id: listaPercias[index]["id"]),
+                                  ],
                                 ),
                                 const SizedBox(height: 1),
                                 SizedBox(
