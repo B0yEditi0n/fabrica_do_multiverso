@@ -56,6 +56,8 @@ class _powerEditState extends State<powerEdit> {
   TextEditingController priCondica = TextEditingController();
   TextEditingController segCondica = TextEditingController();
   TextEditingController terCondica = TextEditingController();
+  TextEditingController inputResistido = TextEditingController(); // Supera e resistido 
+  TextEditingController inputSuperado = TextEditingController();
 
   // Campo de graduação editável pelo teclado
   TextEditingController inputGrad = TextEditingController();
@@ -421,6 +423,39 @@ class _powerEditState extends State<powerEdit> {
                 ),
               ),
               
+              const SizedBox(height: 30),
+              //****************************
+              //# Check Box Resistência
+              //****************************
+              (poder is EfeitoAflicao) ?
+              SizedBox(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: inputResistido,
+                        decoration: const InputDecoration(hintText: 'Resistido'),
+                        onChanged: (String value) {
+                          poder.desc = value;
+                          objPoder["resistido"][0] = value;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 16), // espaço entre os campos
+                    Expanded(
+                      child: TextField(
+                        controller: inputSuperado,
+                        decoration: const InputDecoration(hintText: 'Superado'),
+                        onChanged: (String value) {
+                          poder.desc = value;
+                          objPoder["resistido"][1] = value;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ) : const SizedBox(),
+
               const SizedBox(height: 30),
 
               //****************************

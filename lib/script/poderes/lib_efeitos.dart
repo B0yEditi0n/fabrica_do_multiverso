@@ -912,6 +912,10 @@ class EfeitoAflicao extends EfeitoOfensivo{
     ""
   ];
 
+  List resistido = [
+    "", ""
+  ];
+
   @override
   void carregaMapa(Map objPoder){
     super.carregaMapa(objPoder);
@@ -1006,6 +1010,7 @@ class EfeitoAflicao extends EfeitoOfensivo{
     Map<String, dynamic> objReturn = super.retornaObj();
     objReturn["condicoes"] = _condicoes;
     objReturn["custo"] = custearAlteracoes();
+    objReturn["resistido"] = resistido;
 
     return objReturn;
   }
