@@ -458,13 +458,13 @@ class Printer {
                 ),
             ]),
         );
-
+    print(linhas);
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        linha(['Nome', 'Total', 'Grad.', 'Hab.', 'Outros'],
-            tema.pdfCabecalhoSec,
-            cabecalho: true),
+        // linha(['Nome', 'Total', 'Grad.', 'Hab.', 'Outros'],
+        //     tema.pdfCabecalhoSec,
+        //     cabecalho: true),
         for (int i = 0; i < linhas.length; i++)
           linha(linhas[i], i.isEven ? tema.pdfCorpoPri : tema.pdfCorpoSec),
       ],
