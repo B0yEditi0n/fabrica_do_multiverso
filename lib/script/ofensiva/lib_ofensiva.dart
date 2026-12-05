@@ -59,9 +59,7 @@ class Ofensiva {
       // Processamento de Modificadores
       List<String> listModificadores = [];
       if(p["modificadores"] != null){
-        p["modificadores"].forEach((m) => {
-          print((m["grad"] > 1 ? {m["grad"]} : "")),
-          
+        p["modificadores"].forEach((m) => {          
           listModificadores.add("${m["nome"]}${((m["grad"] > 1 ? {m["grad"]} : ""))}")
         });
       }
@@ -100,8 +98,9 @@ class Ofensiva {
       int? cd = objEfeitoJson["cd"];
       String cdTexto = '';
       if (cd != null) {
-        cdTexto = '$cd';
-        if (objEfeitoJson["class"] == "EfeitoDano") cdTexto += ' Resistência';
+        cdTexto = '$cd ';
+        cdTexto += p["resistido"][0];
+        cdTexto += (p["resistido"][1] != "") ? ", ${p["resistido"][1]}" : "";
       }
       if (objEfeitoJson["class"] == "EfeitoAflicao" &&
           objEfeitoJson["condicoes"] != null) {
@@ -112,12 +111,14 @@ class Ofensiva {
       }
 
       int ameaca = EfeitoOfensivo.ameacaCritico(p);
+
       saida.add({
         "nome": objectEfeito.nome.isNotEmpty
             ? objectEfeito.nome
             : "${objEfeitoJson["efeito"]}",
         "acerto": alcance == 3 ? null : totalAcerto,
         "efeito": '${objEfeitoJson["efeito"]} ${objEfeitoJson["graduacao"]}',
+        "reacao": p["acao"] == 4 ? "Reação (${p["descReacao"]})" : "",
         "cd": cd,
         "cdTexto": cdTexto,
         "ameaca": ameaca,

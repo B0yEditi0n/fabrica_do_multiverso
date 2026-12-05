@@ -25,6 +25,8 @@ class Efeito{
 
   String _idCriacao = "";
   String _idArranjo = "";
+
+  String descReacao = "";
   
   //*************************** */
   // Methodos de Inicialização 
@@ -97,6 +99,7 @@ class Efeito{
     _modificador = objPoder["modificadores"] ?? [];
     defAtaque = objPoder["defAtaque"] ?? false;
     desc = objPoder["descricao"] ?? '';
+    descReacao = objPoder["descReacao"] ?? "";
 
     Map efeitoAtual = _catalogo!.firstWhere((efeito) => efeito["e_id"] == objPoder["e_id"]);
 
@@ -367,9 +370,7 @@ class Efeito{
     // contabilizando alterações do efeitos
     int dfAcao = _padraoEfeito["acao"];
     int dfAlcance = _padraoEfeito["alcance"];
-    int dfDurcao = _padraoEfeito["duracao"];
-    
-    
+    int dfDurcao = _padraoEfeito["duracao"];   
     
     // - Ação    
     int custoAcao = 0;
@@ -390,7 +391,7 @@ class Efeito{
       // Caso setado como ataque ignora o custo da ação default
       custoAcao = _acao - 1; 
     }
-    
+
     // - Alcance
     int custoAlcance = 0;
     if([0, 1, 2, 3].contains(dfAlcance) && !defAtaque){
@@ -551,6 +552,7 @@ class Efeito{
       "acao":             _acao,
       "alcance":          _alcance,
       "duracao":          _duracao,
+      "descReacao":       descReacao,
       "modificadores":    _modificador,
       "descricao":        desc,
       "defAtaque":        defAtaque,
@@ -706,6 +708,12 @@ class EfeitoCustoVaria extends EfeitoEscolha{
 //# classe Ofensiva
 class EfeitoOfensivo extends Efeito{
   int _bonusAcerto = 0;
+
+  // Salvamento
+  List resistido = [
+    "", ""
+  ];
+
   // Bonus de Efeito vindo de outros lugares
   List bonus = [];
   // Implementação dos Construtores para os atributos adicionais
@@ -846,6 +854,7 @@ class EfeitoOfensivo extends Efeito{
     objReturn["bonus"] = bonus;
     objReturn["acerto"] = _bonusAcerto;
     objReturn["cd"] = (_graduacao + 10);
+    objReturn["resistido"] = resistido;
     objReturn["custo"] = custearAlteracoes();
 
     return objReturn;
@@ -857,6 +866,19 @@ class EfeitoOfensivo extends Efeito{
 
 class EfeitoDano extends EfeitoOfensivo{
   bool baseadoForca = false;
+
+  // Salvamento
+  List resistido = [
+    "Resistência", ""
+  ];
+
+  int custoSalvamento(){
+    if(resistido[0] != "Resistência"){
+      return 1;
+    }else{
+      return 0;
+    }
+  }
 
   @override
   void carregaMapa(Map objPoder){
@@ -881,7 +903,11 @@ class EfeitoDano extends EfeitoOfensivo{
         custoFinal = 1;
       }
     }
-    
+
+    // Valor de Salvamento Alternativo
+    int intCustoSalvmento = _graduacao * custoSalvamento();
+    custoFinal += intCustoSalvmento;
+
     return custoFinal;
   }
 
@@ -910,10 +936,6 @@ class EfeitoAflicao extends EfeitoOfensivo{
     "",
     "",
     ""
-  ];
-
-  List resistido = [
-    "", ""
   ];
 
   @override
@@ -1010,8 +1032,6 @@ class EfeitoAflicao extends EfeitoOfensivo{
     Map<String, dynamic> objReturn = super.retornaObj();
     objReturn["condicoes"] = _condicoes;
     objReturn["custo"] = custearAlteracoes();
-    objReturn["resistido"] = resistido;
-
     return objReturn;
   }
 }

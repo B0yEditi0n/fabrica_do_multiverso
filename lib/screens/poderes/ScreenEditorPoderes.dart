@@ -48,6 +48,9 @@ class _powerEditState extends State<powerEdit> {
   TextEditingController inputTextDesc = TextEditingController(); // Descrição de Poder (se houver)
   List<TextEditingController> listInputModText = []; // Descrição de Modificador (se houver)
   List<TextEditingController> listInputOption = []; // Descrição de para Efeitos de compra de Opções (se houver)
+  
+  // Caso Efeito Seja Reação Não Padrão
+  TextEditingController txtReacao = TextEditingController();
 
   // Exclusivo de Força
   bool baseadoEmForca = false;
@@ -97,6 +100,9 @@ class _powerEditState extends State<powerEdit> {
       txtAlcance = poder.returnStrAlcance();
       txtDuracao = poder.returnStrDuracao();
 
+      // Reação 
+      txtReacao.text = objPoder["descReacao"];
+
       // Define os Widgets que irão aparecer
       efeitoPessoal = (objPoder["alcance"] == 0) || objPoder["defAtaque"] == true;
       if( objPoder["defAtaque"] != null ) {efeitoOfensivo = objPoder["defAtaque"];}
@@ -143,6 +149,12 @@ class _powerEditState extends State<powerEdit> {
         priCondica.text = objPoder["condicoes"][0];
         segCondica.text = objPoder["condicoes"][1];
         terCondica.text = objPoder["condicoes"][2];
+      }
+
+      // Salvamento de Efeitos Ofensivos (Exceto Dano)
+      if(poder is EfeitoOfensivo && poder is! EfeitoDano ){
+        inputResistido.text = objPoder['resistido'][0];
+        inputSuperado.text = objPoder['resistido'][1];
       }
 
       // Opções de Caracteristica aumentada ou Crescimento
@@ -194,6 +206,27 @@ class _powerEditState extends State<powerEdit> {
           priCondica.text = objPoder["condicoes"][0];
           segCondica.text = objPoder["condicoes"][1];
           terCondica.text = objPoder["condicoes"][2];
+        });
+      },
+      ),
+    );
+  }
+
+  Widget _alterarSalvamentoDano(String salvamento){
+    EfeitoDano oDano = poder as EfeitoDano;
+    String srTitulo = "Resistido por $salvamento";
+
+    return SizedBox(
+      width: 300,
+      child: CheckboxListTile(
+      dense: true,
+      controlAffinity: ListTileControlAffinity.leading,
+      title: Text(srTitulo),
+      value: oDano.resistido[0] == salvamento,
+      onChanged: (bool? marcado){
+        setState(() {
+          oDano.resistido[0] = salvamento;
+          _sincronizaModificadores();
         });
       },
       ),
@@ -305,7 +338,7 @@ class _powerEditState extends State<powerEdit> {
                     //
 
                     SizedBox(
-                      width: 350,
+                      width: 400,
                       child: TextField(
                         controller: inputTextNomePoder,
                         decoration: const InputDecoration(hintText: 'Nome do Poder'),
@@ -425,29 +458,35 @@ class _powerEditState extends State<powerEdit> {
               
               const SizedBox(height: 30),
               //****************************
-              //# Check Box Resistência
+              //# Check Box Salvamento
               //****************************
-              (poder is EfeitoAflicao) ?
+              poder is EfeitoOfensivo && poder is! EfeitoDano ?
               SizedBox(
-                child: Row(
+                child: Wrap(
+                  direction: Axis.horizontal,
+                  runSpacing: 15,
+                  spacing: 50,
                   children: [
-                    Expanded(
-                      child: TextField(
+                    // Expanded( child: 
+                    SizedBox( width: 400.0, child: 
+                      TextField(  
                         controller: inputResistido,
                         decoration: const InputDecoration(hintText: 'Resistido'),
                         onChanged: (String value) {
-                          poder.desc = value;
+                          EfeitoAflicao oAflicao = poder as EfeitoAflicao;
+                          oAflicao.resistido[0] = value;
                           objPoder["resistido"][0] = value;
                         },
                       ),
                     ),
-                    const SizedBox(width: 16), // espaço entre os campos
-                    Expanded(
-                      child: TextField(
+                    // Expanded( child: 
+                    SizedBox( width: 400.0, child: 
+                      TextField(
                         controller: inputSuperado,
                         decoration: const InputDecoration(hintText: 'Superado'),
                         onChanged: (String value) {
-                          poder.desc = value;
+                          EfeitoAflicao oAflicao = poder as EfeitoAflicao;
+                          oAflicao.resistido[1] = value;
                           objPoder["resistido"][1] = value;
                         },
                       ),
@@ -472,52 +511,67 @@ class _powerEditState extends State<powerEdit> {
                   // *****************
                   //      Ação
                   // *****************
-                  Wrap(                  
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_circle_left, size: 38),
-                        onPressed: (){
-                          // Chama função externa devido ao tamanho
-                          // da lógica de validação
-                          int novoValor = alteraAcao(objPoder["acao"], -1);
-                          setState(() {
-                            poder.alteraAcao(novoValor);
-                            txtAcao = poder.returnStrAcao();
+                  Wrap(children: [
+                    Wrap(                  
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.arrow_circle_left, size: 38),
+                          onPressed: (){
+                            // Chama função externa devido ao tamanho
+                            // da lógica de validação
+                            int novoValor = alteraAcao(objPoder["acao"], -1);
+                            setState(() {
+                              poder.alteraAcao(novoValor);
+                              txtAcao = poder.returnStrAcao();
 
-                            // Atualiza o objeto e os custos
-                            objPoder = poder.retornaObj();
-                          });
-                        }
-                      ),
-                
-                      SizedBox(
-                        width: 80,
-                        child: Text(
-                          txtAcao, // Atual ação
-                          textAlign: TextAlign.center,
+                              // Atualiza o objeto e os custos
+                              objPoder = poder.retornaObj();
+                            });
+                          }
+                        ),                     
+                  
+                        SizedBox(
+                          width: 80,
+                          child: Text(
+                            txtAcao, // Atual ação
+                            textAlign: TextAlign.center,
+                          ),
+                        ),                      
+                  
+                        IconButton(
+                          icon: const Icon(Icons.arrow_circle_right, size: 38),
+                          onPressed: (){
+                            // Chama função externa devido ao tamanho
+                            // da lógica de validação
+                            int novoValor = alteraAcao(objPoder["acao"], 1);
+                            setState(() {
+                              poder.alteraAcao(novoValor);
+                              txtAcao = poder.returnStrAcao();
+
+                              // Atualiza o objeto e os custos
+                              objPoder = poder.retornaObj();
+                            });
+                          }
                         ),
-                      ),                      
-                
-                      IconButton(
-                        icon: const Icon(Icons.arrow_circle_right, size: 38),
-                        onPressed: (){
-                          // Chama função externa devido ao tamanho
-                          // da lógica de validação
-                          int novoValor = alteraAcao(objPoder["acao"], 1);
-                          setState(() {
-                            poder.alteraAcao(novoValor);
-                            txtAcao = poder.returnStrAcao();
-
-                            // Atualiza o objeto e os custos
-                            objPoder = poder.retornaObj();
-                          });
-                        }
-                      ),
-                    ],
-                  ),
-                
+                      ],
+                      
+                    ),
+                    // Caso seja reação Especificar
+                    (objPoder["acao"] == 4) 
+                    ?SizedBox(width: 300, child: 
+                    TextField(
+                      controller: txtReacao,
+                      decoration: const InputDecoration(hintText: 'Circunstância gatilho'),
+                      onChanged: (String value) {
+                        poder.descReacao = txtReacao.text;
+                        objPoder["descReacao"] = txtReacao.text;                        
+                      },
+                    ))
+                    : const SizedBox()
+                  ]),
+                  
                   // *****************
                   //     Alcance
                   // *****************
@@ -1056,6 +1110,21 @@ class _powerEditState extends State<powerEdit> {
                   ],
                 )
               ],
+
+              if(poder is EfeitoDano) ...[
+                // Uma linha só em telas largas; quebra em lista no celular
+                Wrap(
+                  alignment: WrapAlignment.spaceEvenly,
+                  spacing: 10.0,
+                  children: [
+                    _alterarSalvamentoDano('Resistência'),
+                    _alterarSalvamentoDano('Vontade'),
+                    _alterarSalvamentoDano('Fortitude'),
+
+                  ],
+                )
+              ],
+
 
               const SizedBox(height: 30),
 

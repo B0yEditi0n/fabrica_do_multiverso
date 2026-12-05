@@ -430,43 +430,58 @@ class Printer {
   }
 
   static pw.Widget _tabelaPericias(List<List<String>> linhas) {
-    const List<int> flex = [5, 2, 2, 2, 2];
-    pw.Widget celula(String txt, int i, pw.TextStyle? estilo) => pw.Expanded(
-          flex: flex[i],
-          child: pw.Text(txt,
-              textAlign: i == 0 ? pw.TextAlign.left : pw.TextAlign.center,
-              style: estilo),
-        );
+    // const List<int> flex = [5, 2, 2, 2, 2];
+    // pw.Widget celula(String txt, int i, pw.TextStyle? estilo) => pw.Expanded(
+    //       flex: flex[i],
+    //       child: pw.Text(txt,
+    //           textAlign: i == 0 ? pw.TextAlign.left : pw.TextAlign.center,
+    //           style: estilo),
+    //     );
 
     pw.Widget linha(List<String> valores, PdfColor fundo,
         {bool cabecalho = false}) =>
         pw.Container(
           color: fundo,
           padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 1.5),
-          child: valores.length == 1
+          child: 
+            pw.Row( children: [
+              pw.Text("- ${valores[0]}", style: negrito),
+              pw.Text(" (${valores[2]})"),
+              pw.Text(valores[1]),
+            ]
+            // valores.length == 1
             // Título de grupo ocupa a linha toda
-            ? pw.Text(valores[0], style: negrito)
-            : pw.Row(children: [
-              for (int i = 0; i < valores.length; i++)
-                celula(
-                  valores[i],
-                  i,
-                  cabecalho
-                    ? destaque
-                    // Coluna Total na cor de destaque
-                    : (i == 1 ? destaque : null),
-                ),
-            ]),
-        );
-    print(linhas);
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-      children: [
+            // ? pw.Text(valores[0], style: negrito)
+            // : pw.Row(children: [
+            //   for (int i = 0; i < valores.length; i++)
+            //     celula(
+            //       valores[i],
+            //       i,
+            //       cabecalho
+            //         ? destaque
+            //         // Coluna Total na cor de destaque
+            //         : (i == 1 ? destaque : null),
+            //     ),
+            // ]),
+            )
+          );
+    return pw.Wrap(
+        // crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        // spacing: 15,
+        runSpacing: 5,
+        children: [
+          pw.SizedBox(height: 5),
         // linha(['Nome', 'Total', 'Grad.', 'Hab.', 'Outros'],
         //     tema.pdfCabecalhoSec,
         //     cabecalho: true),
-        for (int i = 0; i < linhas.length; i++)
-          linha(linhas[i], i.isEven ? tema.pdfCorpoPri : tema.pdfCorpoSec),
+          for (int i = 0; i < linhas.length; i++)
+            pw.Row( children: [
+              pw.Text("- ${linhas[i][0]}"),
+              pw.Text(" [${linhas[i][2]}] "),
+              pw.Text(linhas[i][1], style: negrito),
+            ]),
+            // pw.SizedBox(height: 20),            
+          // linha(linhas[i], i.isEven ? tema.pdfCorpoPri : tema.pdfCorpoSec),
       ],
     );
   }
@@ -586,13 +601,15 @@ class Printer {
               const pw.TextSpan(text: ' | '),
               pw.TextSpan(text: "${linha["efeito"]}", style: negrito),
               (linha["modificadores"] != null) ? pw.TextSpan(text: " ${linha["modificadores"]}") : const pw.TextSpan(text: ''),
+              // Caso Tenha Reação Especifica
+              pw.TextSpan(text: linha["reacao"])
             ]),
           ),
           pw.RichText(
             text: pw.TextSpan(
               style: pw.TextStyle(color: tema.pdfTextoSuave),
               children: [
-                if (cd.isNotEmpty) pw.TextSpan(text: 'CD ', style: negrito),
+                if (cd.isNotEmpty) pw.TextSpan(text: 'CD: ', style: negrito),
                 if (cd.isNotEmpty) pw.TextSpan(text: '$cd | '),
                 pw.TextSpan(text: 'Crítico: ', style: negrito),
                 pw.TextSpan(text: _critico(linha)),
@@ -614,13 +631,18 @@ class Printer {
         painel(
           pw.Column(
             children: [
-              pw.Text('${r["total"]} pontos',
-                  style: destaque.copyWith(fontSize: 18)),
-              pw.SizedBox(height: 2),
-              pw.Text(linhaTotais(), textAlign: pw.TextAlign.center),
-              pw.Text(linhaDisponivel(),
-                  textAlign: pw.TextAlign.center,
-                  style: pw.TextStyle(color: tema.pdfTextoSuave)),
+              // pw.Text('${r["total"]} pontos',
+              //     style: destaque.copyWith(fontSize: 18)),
+              // pw.SizedBox(height: 2),
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.center,
+                children: [
+                  pw.Text(linhaTotais(), /*textAlign: pw.TextAlign.center*/),
+                  pw.Text(' = ${r["total"]} Pontos', style: negrito /*textAlign: pw.TextAlign.center*/),
+                ]),              
+              // pw.Text(linhaDisponivel(),
+              //     textAlign: pw.TextAlign.center,
+              //     style: pw.TextStyle(color: tema.pdfTextoSuave)),
               if (erros.isNotEmpty) ...[
                 pw.SizedBox(height: 4),
                 pw.Text('Validação da ficha', style: negrito),
@@ -738,9 +760,9 @@ class Printer {
             pericias(),
             vantagens(),
             pdfPoderes,
-            pdfEquipamentos,            
-            pontuacao(),
+            pdfEquipamentos,
             complicacoes(),
+            pontuacao(),
           ])
             ..._linhas(secao),
         ],

@@ -431,42 +431,110 @@ class _ScreenInicialState extends State<ScreenInicial> {
             //   ),
             // ),
 
-            IconButton(
-              icon: fileImg.isNotEmpty
-                  ? Image.memory(
-                      fileImg,
-                      height: 300,
-                    )
-                  : const Icon(BootstrapIcons.image, size: 50),
-              onPressed: () async {
-                try {
-                  FilePickerResult respostaPath =
-                      await FilePicker.platform.pickFiles(
-                    type: FileType.image,
-                    allowMultiple: false,
-                    dialogTitle: "Imagem de Herói",
-                    initialDirectory: "",
-                    lockParentWindow: false,
-                  ) as FilePickerResult;
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                IconButton(
+                  icon: fileImg.isNotEmpty
+                      ? Image.memory(
+                          fileImg,
+                          height: 300,
+                        )
+                      : const Icon(BootstrapIcons.image, size: 50),
+                  onPressed: () async {
+                    try {
+                      FilePickerResult respostaPath =
+                          await FilePicker.platform.pickFiles(
+                        type: FileType.image,
+                        allowMultiple: false,
+                        dialogTitle: "Imagem de Herói",
+                        initialDirectory: "",
+                        lockParentWindow: false,
+                      ) as FilePickerResult;
 
-                  final Uint8List imgUploaded;
-                  if (kIsWeb) {
-                    imgUploaded = respostaPath.files.first.bytes!;
-                  } else {
-                    String pathFile = respostaPath.files.first.path as String;
-                    imgUploaded = File(pathFile).readAsBytesSync();
-                  }
+                      final Uint8List imgUploaded;
+                      if (kIsWeb) {
+                        imgUploaded = respostaPath.files.first.bytes!;
+                      } else {
+                        String pathFile = respostaPath.files.first.path as String;
+                        imgUploaded = File(pathFile).readAsBytesSync();
+                      }
 
-                  setState(() {
-                    fileImg = imgUploaded;
-                  });
-                  _salvarLocal();
-                } catch (e) {
-                  // typeError
-                  print(e.toString());
-                }
-              },
+                      setState(() {
+                        fileImg = imgUploaded;
+                      });
+                      _salvarLocal();
+                    } catch (e) {
+                      // typeError
+                      print(e.toString());
+                    }
+                  },
+                ),
+
+                // Botão de remover imagem (só aparece se houver imagem)
+                if (fileImg.isNotEmpty)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        iconSize: 20,
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(),
+                        tooltip: 'Remover imagem',
+                        icon: const Icon(Icons.close, color: Colors.white),
+                        onPressed: () {
+                          setState(() {
+                            fileImg = Uint8List(0);
+                          });
+                          _salvarLocal();
+                        },
+                      ),
+                    ),
+                  ),
+              ],
             ),
+
+            // IconButton(
+            //   icon: fileImg.isNotEmpty
+            //       ? Image.memory(
+            //           fileImg,
+            //           height: 300,
+            //         )
+            //       : const Icon(BootstrapIcons.image, size: 50),
+            //   onPressed: () async {
+            //     try {
+            //       FilePickerResult respostaPath =
+            //           await FilePicker.platform.pickFiles(
+            //         type: FileType.image,
+            //         allowMultiple: false,
+            //         dialogTitle: "Imagem de Herói",
+            //         initialDirectory: "",
+            //         lockParentWindow: false,
+            //       ) as FilePickerResult;
+
+            //       final Uint8List imgUploaded;
+            //       if (kIsWeb) {
+            //         imgUploaded = respostaPath.files.first.bytes!;
+            //       } else {
+            //         String pathFile = respostaPath.files.first.path as String;
+            //         imgUploaded = File(pathFile).readAsBytesSync();
+            //       }
+
+            //       setState(() {
+            //         fileImg = imgUploaded;
+            //       });
+            //       _salvarLocal();
+            //     } catch (e) {
+            //       // typeError
+            //       print(e.toString());
+            //     }
+            //   },
+            // ),
 
             const SizedBox(height: 50),
 
