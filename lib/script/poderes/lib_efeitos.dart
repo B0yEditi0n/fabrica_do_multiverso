@@ -710,9 +710,8 @@ class EfeitoOfensivo extends Efeito{
   int _bonusAcerto = 0;
 
   // Salvamento
-  List resistido = [
-    "", ""
-  ];
+  List get _resistidoPadrao => ["", ""];
+  late List resistido = _resistidoPadrao;
 
   // Bonus de Efeito vindo de outros lugares
   List bonus = [];
@@ -728,9 +727,12 @@ class EfeitoOfensivo extends Efeito{
       bonus = objPoder["bonus"];
     }
 
-    
-    resistido = objPoder["resistido"] ?? ["", ""];
-    
+    var salvamento = objPoder["resistido"];
+    if(salvamento is List && salvamento.isNotEmpty){
+      resistido = [salvamento[0], salvamento.length > 1 ? salvamento[1] : ""];
+    }else{
+      resistido = _resistidoPadrao;
+    }
   }
 
   void addBonus(bonus){
@@ -871,10 +873,8 @@ class EfeitoOfensivo extends Efeito{
 class EfeitoDano extends EfeitoOfensivo{
   bool baseadoForca = false;
 
-  // Salvamento
-  List resistido = [
-    "Resistência", ""
-  ];
+  @override
+  List get _resistidoPadrao => ["Resistência", ""];
 
   int custoSalvamento(){
     if(resistido[0] != "Resistência"){
@@ -888,6 +888,10 @@ class EfeitoDano extends EfeitoOfensivo{
   void carregaMapa(Map objPoder){
     super.carregaMapa(objPoder);
     baseadoForca = objPoder["baseadoForca"] == true;
+    // Garante o padrão de Dano para mapas legados ou importados sem salvamento
+    if("${resistido[0]}".isEmpty){
+      resistido[0] = "Resistência";
+    }
   }
 
   @override

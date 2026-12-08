@@ -220,6 +220,27 @@ void main() {
     test('o poder salvo não grava mais a chave legada "critico"', () async {
       expect((await garras(8)).containsKey("critico"), isFalse);
     });
+
+    test('Dano sem chave "resistido" mantém padrão Resistência e custo base; salvamento alternativo soma +1/grad', () async {
+      Map mapa = await garras(8);
+      expect(mapa["custo"], 8);
+      expect(mapa["resistido"], ["Resistência", ""]);
+
+      Map semResistido = Map.from(mapa)..remove("resistido");
+      EfeitoDano carregado = Efeito.doMapa(semResistido) as EfeitoDano;
+      expect(carregado.resistido, ["Resistência", ""]);
+      expect(carregado.custearAlteracoes(), 8);
+
+      Map vazio = Map.from(mapa)..["resistido"] = ["", ""];
+      EfeitoDano legadoVazio = Efeito.doMapa(vazio) as EfeitoDano;
+      expect(legadoVazio.resistido, ["Resistência", ""]);
+      expect(legadoVazio.custearAlteracoes(), 8);
+
+      Map fortitude = Map.from(mapa)..["resistido"] = ["Fortitude", ""];
+      EfeitoDano alternativo = Efeito.doMapa(fortitude) as EfeitoDano;
+      expect(alternativo.resistido, ["Fortitude", ""]);
+      expect(alternativo.custearAlteracoes(), 16);
+    });
   });
 
   group('tela do menu Ofensiva', () {
