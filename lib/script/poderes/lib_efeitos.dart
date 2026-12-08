@@ -727,6 +727,10 @@ class EfeitoOfensivo extends Efeito{
     if(objPoder["bonus"] != null){
       bonus = objPoder["bonus"];
     }
+
+    
+    resistido = objPoder["resistido"] ?? ["", ""];
+    
   }
 
   void addBonus(bonus){
