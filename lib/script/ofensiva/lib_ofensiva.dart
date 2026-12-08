@@ -99,8 +99,10 @@ class Ofensiva {
       String cdTexto = '';
       if (cd != null) {
         cdTexto = '$cd ';
-        cdTexto += p["resistido"][0];
-        cdTexto += (p["resistido"][1] != "") ? ", ${p["resistido"][1]}" : "";
+        if(p["resistido"] != null){
+          cdTexto += p["resistido"][0];
+          cdTexto += (p["resistido"][1] != "") ? ", ${p["resistido"][1]}" : "";
+        }        
       }
       if (objEfeitoJson["class"] == "EfeitoAflicao" &&
           objEfeitoJson["condicoes"] != null) {

@@ -7,7 +7,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Largura: a tela menos 16 de cada lado, até 560. Altura: até 85% da tela.
 BoxConstraints restricoesPopup(Size tela) {

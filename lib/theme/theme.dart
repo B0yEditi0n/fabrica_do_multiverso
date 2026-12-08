@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const int _purplePrimaryValue = 0xFF9C27B0;
 const MaterialColor purpleSwatch = MaterialColor(

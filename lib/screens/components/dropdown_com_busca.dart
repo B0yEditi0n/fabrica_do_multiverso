@@ -5,7 +5,7 @@
 // a lista filtrada abaixo. A busca ignora maiúsculas e acentos ("acao"
 // encontra "Ação"). Tocar fora da caixa fecha sem mudar a escolha.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 

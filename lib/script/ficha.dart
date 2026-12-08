@@ -1,6 +1,6 @@
 import 'package:fabrica_do_multiverso/script/pericias/lib_pericias.dart';
 import 'package:fabrica_do_multiverso/script/vantagens/lib_vantagens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart'; // Biblioteca de Load files
 import 'dart:convert'; // Biblitoeca de conversão de json
 

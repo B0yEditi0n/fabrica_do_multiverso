@@ -2,7 +2,7 @@ import 'dart:developer';
 import 'package:numberpicker/numberpicker.dart';
 
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fabrica_do_multiverso/screens/components/dropdown_com_busca.dart';
 import 'package:flutter/services.dart'; 
 import 'dart:convert';

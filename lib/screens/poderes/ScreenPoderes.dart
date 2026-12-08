@@ -2,7 +2,7 @@ import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_pacoteEfeitos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_custos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_areaCopia.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 
 // Screens de poderes

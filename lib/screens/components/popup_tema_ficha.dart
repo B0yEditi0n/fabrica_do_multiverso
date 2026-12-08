@@ -4,7 +4,7 @@
 // textos), temas prontos e "Restaurar padrão". A escolha fica salva no
 // aparelho para a próxima impressão. Devolve o TemaFicha escolhido, ou
 // null se o usuário cancelar.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
