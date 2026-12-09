@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
 
 import 'package:fabrica_do_multiverso/script/download.dart';
-import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
-import 'printer.dart';
 import 'popup_tema_ficha.dart';
 
 class SavePopUp extends StatelessWidget{
@@ -35,10 +33,7 @@ class SavePopUp extends StatelessWidget{
                           ),
                           // Escolhe as cores da ficha antes de gerar
                           onPressed: () async {
-                            TemaFicha? tema = await PopupTemaFicha.escolher(context);
-                            if (tema != null) {
-                              await Printer.generatePDF(fileImg, tema: tema);
-                            }
+                            await PopupTemaFicha.escolher(context, fileImg: fileImg);
                           },
                         ),
 

@@ -2,11 +2,14 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fabrica_do_multiverso/screens/components/printer.dart';
+import 'package:fabrica_do_multiverso/screens/components/save_option_component.dart';
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:fabrica_do_multiverso/script/printer/poderes.dart';
@@ -338,6 +341,107 @@ void main() {
         expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
         expect(bytes.length, greaterThan(1000));
       }
+    });
+
+    test('nomeArquivoPdf sanitiza caracteres inválidos e nome vazio', () {
+      personagem.nomePersonagem = 'Capitão / Raio: Zero';
+      personagem.np = 12;
+      expect(Printer.nomeArquivoPdf(), 'Capitão_Raio_Zero_NP_12.pdf');
+
+      personagem.nomePersonagem = '   ';
+      personagem.np = 8;
+      expect(Printer.nomeArquivoPdf(), 'ficha_NP_8.pdf');
+    });
+
+    test('entregarPDF usa sharePdf em navegador móvel e layoutPdf nos demais',
+        () async {
+      final List<(String, String)> chamadas = [];
+      Printer.compartilharPdfTeste = (bytes, filename) async {
+        chamadas.add(('sharePdf', filename));
+        return true;
+      };
+      Printer.imprimirPdfTeste = (name, bytes) async {
+        chamadas.add(('layoutPdf', name));
+        return true;
+      };
+      addTearDown(() {
+        Printer.modoWebTeste = null;
+        Printer.compartilharPdfTeste = null;
+        Printer.imprimirPdfTeste = null;
+        debugDefaultTargetPlatformOverride = null;
+      });
+
+      personagem.nomePersonagem = 'Sentinela';
+      personagem.np = 10;
+      final Uint8List pdf = Uint8List.fromList([1, 2, 3]);
+
+      Printer.modoWebTeste = true;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(Printer.usarDownloadDiretoNaWeb, isTrue);
+      await Printer.entregarPDF(pdf);
+      expect(chamadas.last, ('sharePdf', 'Sentinela_NP_10.pdf'));
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(Printer.usarDownloadDiretoNaWeb, isTrue);
+      await Printer.entregarPDF(pdf);
+      expect(chamadas.last, ('sharePdf', 'Sentinela_NP_10.pdf'));
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      expect(Printer.usarDownloadDiretoNaWeb, isFalse);
+      await Printer.entregarPDF(pdf);
+      expect(chamadas.last, ('layoutPdf', 'Sentinela_NP_10.pdf'));
+    });
+
+    testWidgets(
+        'SavePopUp abre escolha de tema e gera PDF diretamente no toque',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      const MethodChannel canalPrinting = MethodChannel('net.nfet.printing');
+      final List<MethodCall> chamadas = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(canalPrinting, (call) async {
+        chamadas.add(call);
+        return 1;
+      });
+      addTearDown(() {
+        Printer.modoWebTeste = null;
+        debugDefaultTargetPlatformOverride = null;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(canalPrinting, null);
+      });
+
+      Printer.modoWebTeste = true;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      personagem.nomePersonagem = 'Vulto';
+      personagem.np = 10;
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showDialog(
+                context: context,
+                builder: (_) => SavePopUp(fileImg: Uint8List(0)),
+              ),
+              child: const Text('Abrir'),
+            ),
+          ),
+        ),
+      ));
+
+      await tester.tap(find.text('Abrir'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('PDF Para impressão'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cores da ficha'), findsOneWidget);
+
+      await tester.tap(find.text('Gerar PDF'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cores da ficha'), findsNothing);
+      expect(chamadas.map((c) => c.method), contains('sharePdf'));
+      expect(tester.takeException(), isNull);
     });
   });
 }

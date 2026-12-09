@@ -4,22 +4,35 @@
 // textos), temas prontos e "Restaurar padrão". A escolha fica salva no
 // aparelho para a próxima impressão. Devolve o TemaFicha escolhido, ou
 // null se o usuário cancelar.
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
+import 'printer.dart';
 
 class PopupTemaFicha extends StatefulWidget {
-  const PopupTemaFicha({super.key, this.inicial = TemaFicha.padrao});
+  const PopupTemaFicha({
+    super.key,
+    this.inicial = TemaFicha.padrao,
+    this.fileImg,
+  });
   final TemaFicha inicial;
+  final Uint8List? fileImg;
 
-  /// Abre a janela já com o tema salvo
-  static Future<TemaFicha?> escolher(BuildContext context) async {
+  /// Abre a janela já com o tema salvo. Quando [fileImg] é informado, o PDF
+  /// é pré-montado em segundo plano e disparado diretamente no toque em
+  /// "Gerar PDF" para preservar o gesto do usuário em navegadores móveis.
+  static Future<TemaFicha?> escolher(
+    BuildContext context, {
+    Uint8List? fileImg,
+  }) async {
     TemaFicha inicial = await TemaFicha.carregar();
     if (!context.mounted) return null;
     return showDialog<TemaFicha>(
       context: context,
-      builder: (_) => PopupTemaFicha(inicial: inicial),
+      builder: (_) => PopupTemaFicha(inicial: inicial, fileImg: fileImg),
     );
   }
 
@@ -30,6 +43,10 @@ class PopupTemaFicha extends StatefulWidget {
 class _PopupTemaFichaState extends State<PopupTemaFicha> {
   late TemaFicha tema;
   final Map<String, TextEditingController> campos = {};
+  Uint8List? _pdfPronto;
+  Future<Uint8List>? _preparacaoPdf;
+  Timer? _debouncePdf;
+  bool _gerando = false;
 
   @override
   void initState() {
@@ -38,28 +55,88 @@ class _PopupTemaFichaState extends State<PopupTemaFicha> {
     for (String c in TemaFicha.campos) {
       campos[c] = TextEditingController(text: TemaFicha.paraHex(tema.toMap()[c]!));
     }
+    _iniciarPreparacaoPdf();
   }
 
   @override
   void dispose() {
+    _debouncePdf?.cancel();
     for (var c in campos.values) {
       c.dispose();
     }
     super.dispose();
   }
 
+  void _iniciarPreparacaoPdf() {
+    final Uint8List? img = widget.fileImg;
+    if (img == null) return;
+    final TemaFicha temaAlvo = tema;
+    _pdfPronto = null;
+    final Future<Uint8List> tarefa = Printer.gerarBytes(img, tema: temaAlvo);
+    _preparacaoPdf = tarefa;
+    tarefa.then((bytes) {
+      if (mounted && tema == temaAlvo) {
+        _pdfPronto = bytes;
+      }
+    }).catchError((_) {});
+  }
+
   void _aplicaTema(TemaFicha novo) {
+    _debouncePdf?.cancel();
     setState(() {
       tema = novo;
       for (String c in TemaFicha.campos) {
         campos[c]!.text = TemaFicha.paraHex(novo.toMap()[c]!);
       }
     });
+    _iniciarPreparacaoPdf();
   }
 
   void _alteraCor(String campo, String texto) {
     int? cor = TemaFicha.deHex(texto);
-    if (cor != null) setState(() => tema = tema.comCor(campo, cor));
+    if (cor != null) {
+      setState(() => tema = tema.comCor(campo, cor));
+      if (widget.fileImg != null) {
+        _pdfPronto = null;
+        _debouncePdf?.cancel();
+        _debouncePdf = Timer(
+          const Duration(milliseconds: 150),
+          _iniciarPreparacaoPdf,
+        );
+      }
+    }
+  }
+
+  Future<void> _aoConfirmar() async {
+    if (_gerando) return;
+    // Salva sem bloquear o gesto do usuário antes do download/impressão.
+    unawaited(tema.salvar().catchError((_) {}));
+    final Uint8List? img = widget.fileImg;
+    if (img == null) {
+      Navigator.of(context).pop(tema);
+      return;
+    }
+
+    try {
+      final Uint8List? pronto = _pdfPronto;
+      if (pronto != null) {
+        // Inicia entrega imediatamente no mesmo turno do clique.
+        final Future<void> entrega = Printer.entregarPDF(pronto);
+        await entrega;
+      } else {
+        setState(() => _gerando = true);
+        final Uint8List bytes =
+            await (_preparacaoPdf ?? Printer.gerarBytes(img, tema: tema));
+        await Printer.entregarPDF(bytes);
+      }
+      if (mounted) Navigator.of(context).pop(tema);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _gerando = false);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('Não foi possível gerar o PDF: $e')),
+      );
+    }
   }
 
   // Miniatura da ficha com as cores atuais
@@ -205,11 +282,8 @@ class _PopupTemaFichaState extends State<PopupTemaFicha> {
           child: const Text('Cancelar'),
         ),
         ElevatedButton(
-          onPressed: () async {
-            await tema.salvar();
-            if (context.mounted) Navigator.of(context).pop(tema);
-          },
-          child: const Text('Gerar PDF'),
+          onPressed: _gerando ? null : _aoConfirmar,
+          child: Text(_gerando ? 'Gerando...' : 'Gerar PDF'),
         ),
       ],
     );

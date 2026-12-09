@@ -30,6 +30,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
+import 'package:universal_html/html.dart' as html;
+
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -772,9 +776,80 @@ class Printer {
     return doc;
   }
 
-  static Future<void> generatePDF(Uint8List fileImg,
+  @visibleForTesting
+  static bool? modoWebTeste;
+
+  @visibleForTesting
+  static Future<bool> Function(Uint8List bytes, String filename)?
+      compartilharPdfTeste;
+
+  @visibleForTesting
+  static Future<bool> Function(String name, Uint8List bytes)? imprimirPdfTeste;
+
+  static bool get _ehWeb => modoWebTeste ?? kIsWeb;
+
+  /// Navegadores móveis não suportam impressão inline em iframe oculto
+  /// (usado por Printing.layoutPdf na Web); neles o PDF deve ser baixado.
+  static bool get usarDownloadDiretoNaWeb =>
+      _ehWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  /// Nome de arquivo seguro para download/compartilhamento do PDF.
+  static String nomeArquivoPdf() {
+    String bruto = personagem.nomePersonagem.trim();
+    String limpo = bruto
+        .replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    if (limpo.isEmpty) limpo = 'ficha';
+    return '${limpo}_NP_${personagem.npAtual}.pdf';
+  }
+
+  static Future<Uint8List> gerarBytes(Uint8List fileImg,
       {TemaFicha tema = TemaFicha.padrao}) async {
     pw.Document doc = await montar(fileImg, tema: tema);
-    await Printing.layoutPdf(onLayout: (format) async => await doc.save());
+    return doc.save();
+  }
+
+  static void _baixarPdfWeb(Uint8List bytes, String nome) {
+    final blob = html.Blob([bytes], 'application/pdf');
+    final String url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', nome)
+      ..style.display = 'none';
+    html.document.body?.append(anchor);
+    anchor.click();
+    anchor.remove();
+    Future.delayed(
+      const Duration(seconds: 2),
+      () => html.Url.revokeObjectUrl(url),
+    );
+  }
+
+  static Future<void> entregarPDF(Uint8List bytes) async {
+    final String nome = nomeArquivoPdf();
+    if (usarDownloadDiretoNaWeb) {
+      final bool compartilhado = compartilharPdfTeste != null
+          ? await compartilharPdfTeste!(bytes, nome)
+          : await Printing.sharePdf(bytes: bytes, filename: nome);
+      if (!compartilhado) {
+        _baixarPdfWeb(bytes, nome);
+      }
+      return;
+    }
+    if (imprimirPdfTeste != null) {
+      await imprimirPdfTeste!(nome, bytes);
+      return;
+    }
+    await Printing.layoutPdf(
+      name: nome,
+      onLayout: (format) async => bytes,
+    );
+  }
+
+  static Future<void> generatePDF(Uint8List fileImg,
+      {TemaFicha tema = TemaFicha.padrao}) async {
+    final Uint8List bytes = await gerarBytes(fileImg, tema: tema);
+    await entregarPDF(bytes);
   }
 }
