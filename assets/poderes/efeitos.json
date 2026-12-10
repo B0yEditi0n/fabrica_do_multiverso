@@ -296,7 +296,65 @@
         "acao": 0,
         "alcance": 0,
         "duracao": 0,
-        "class": "Efeito"
+        "class": "Efeito",
+        "modificadores":[
+            {
+                "m_id": "ED001",
+                "nome": "Energizante",
+                "fixo": false,
+                "custo_base": 1,
+                "desc": false,
+                "limite": 1
+            },
+            {
+                "m_id": "ED002",
+                "nome": "Estabilizar",
+                "fixo": true,
+                "custo_base": 1,
+                "desc": false,
+                "limite": 1
+            },
+            {
+                "m_id": "ED003",
+                "nome": "Persistente",
+                "fixo": true,
+                "custo_base": 1,
+                "desc": false,
+                "limite": 1
+            },
+            {
+                "m_id": "ED004",
+                "nome": "Ressurreição",
+                "fixo": false,
+                "custo_base": 1,
+                "desc": false,
+                "limite": 1
+            },
+            {
+                "m_id": "ED005",
+                "nome": "Restaurador",
+                "fixo": false,
+                "custo_base": 1,
+                "desc": false,
+                "limite": 1
+            },
+            {
+                "m_id": "FD001",
+                "nome": "Empático",
+                "fixo": false,
+                "custo_base": -1,
+                "desc": false,
+                "limite": 1
+            },
+            {
+                "m_id": "FD002",
+                "nome": "Temporário",
+                "fixo": false,
+                "custo_base": -1,
+                "desc": false,
+                "limite": 1
+            }
+        ]
     },
     {
         "e_id": "E013",
