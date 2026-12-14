@@ -26,9 +26,12 @@ class WidPdgPoderes {
   // Recuo de cada nível de pacote
   static const double recuo = 10;
 
-  static Future<pw.Widget> customPower(PowerGeneric objPower, Map power,
-          [String prefixo = '', TemaFicha tema = TemaFicha.padrao]) async =>
-      await objPower.render(power, prefixo, tema);
+  static Future<pw.Widget> customPower(
+    PowerGeneric objPower, 
+    Map power,
+    [ String prefixo = '', 
+      TemaFicha tema = TemaFicha.padrao]
+    ) async => await objPower.render(power, prefixo, tema);
 
   /// Rótulo dos efeitos de um pacote a partir do segundo
   static String prefixoDoTipo(String? tipo) {
@@ -69,6 +72,32 @@ class WidPdgPoderes {
       ? "${pacote["efeito"] ?? 'Pacote'}"
       : "${pacote["nome"]}";
 
+  /// Cabeçalho da tabela de um pacote: linha com o fundo na cor do
+  /// cabeçalho do tema e o resumo do pacote ("Nome, Removível - 31 pontos").
+  static pw.TableRow header(pw.Widget conteudo, TemaFicha tema) =>
+    pw.TableRow(
+      decoration: pw.BoxDecoration(color: tema.pdfCabecalhoPri),
+      children: [
+        pw.Container(
+          alignment: pw.Alignment.centerLeft,
+          padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: conteudo,
+        ),
+      ],
+    );
+
+  /// Linha de efeito dentro da tabela do pacote
+  static pw.TableRow linhaEfeito(pw.Widget conteudo) => pw.TableRow(
+    children: [
+      pw.Container(
+        alignment: pw.Alignment.centerLeft,
+        padding: const pw.EdgeInsets.only(
+            left: recuo, right: 4, top: 1.5, bottom: 1.5),
+        child: conteudo,
+      ),
+    ],
+  );
+
   // Item da lista: borda lateral na cor do cabeçalho e fundo do painel
   static pw.Widget item(pw.Widget conteudo, TemaFicha tema, int nivel) =>
       pw.Container(
@@ -76,12 +105,12 @@ class WidPdgPoderes {
         alignment: pw.Alignment.centerLeft,
         margin: pw.EdgeInsets.only(left: recuo * nivel, bottom: 2),
         padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
-        decoration: pw.BoxDecoration(
+        /*decoration: pw.BoxDecoration(
           color: tema.pdfCorpoPri,
           border: pw.Border(
             left: pw.BorderSide(color: tema.pdfCabecalhoPri, width: 2),
           ),
-        ),
+        ),*/
         child: conteudo,
       );
 
@@ -114,28 +143,65 @@ class WidPdgPoderes {
     );
   }
 
-  static Future<List<pw.Widget>> packege(Map packged, TemaFicha tema,
-      [int nivel = 0, String prefixoPacote = '']) async {
-    List efeitos = packged["efeitos"] ?? [];
-    String prefixo = prefixoDoTipo(packged["tipo"]);
+  /// Monta a tabela de um pacote de efeitos (CustoPoderes.ePacote):
+  /// cabeçalho com fundo colorido e o nome do pacote, e abaixo uma linha
+  /// por efeito. Pacotes aninhados viram uma tabela dentro da linha.
+  static Future<pw.Widget> tabelaPacote(
+    Map pacote,
+    TemaFicha tema, [
+    String prefixoPacote = '',
+  ]) async {
+    List efeitos = pacote["efeitos"] ?? [];
+    String prefixo = prefixoDoTipo(pacote["tipo"]);
 
-    List<pw.Widget> linhas = [
-      item(resumoPacote(packged, tema, prefixoPacote), tema, nivel),
+    List<pw.TableRow> linhas = [
+      header(resumoPacote(pacote, tema, prefixoPacote), tema),
     ];
+
     for (int i = 0; i < efeitos.length; i++) {
       Map efeito = efeitos[i];
       String prefixoEfeito = i > 0 ? prefixo : '';
       if (CustoPoderes.ePacote(efeito)) {
-        linhas.addAll(await packege(efeito, tema, nivel + 1, prefixoEfeito));
+        // Arranjo / pacote aninhado: tabela dentro da linha
+        linhas.add(linhaEfeito(
+          await tabelaPacote(efeito, tema, prefixoEfeito),
+        ));
       } else {
-        linhas.add(item(
+        // Mesmo que não seja alternativo para evitar erros na conta
+        // todos os efeitos dentro de pacotes ficam em italico já que o pacote
+        // sempre mostra o total em negrito
+        efeito["alternativo"] = true; 
+        // Poderes normais
+        linhas.add(linhaEfeito(          
           await customPower(PowerGeneric(), efeito, prefixoEfeito, tema),
-          tema,
-          nivel + 1,
         ));
       }
     }
-    return linhas;
+
+    return pw.Table(
+      border: pw.TableBorder.symmetric(
+        outside: pw.BorderSide( 
+          color: tema.pdfCabecalhoPri, width: 0.8),
+        ),
+      columnWidths: const {0: pw.FlexColumnWidth()},
+      children: linhas,
+    );
+  }
+
+  static Future<List<pw.Widget>> packege(
+    Map packged,
+    TemaFicha tema, [
+    int nivel = 0,
+    String prefixoPacote = '',
+  ]) async {
+    // A tabela é um SpanningWidget: na MultiPage ela quebra entre as
+    // linhas dos efeitos quando o pacote não cabe na página.
+    // Por isso ela vai direto na lista, sem Container/Padding em volta
+    // (eles não são SpanningWidget e travariam a quebra).
+    return [
+      await tabelaPacote(packged, tema, prefixoPacote),
+      pw.SizedBox(height: 4),
+    ];
   }
 
   static Future<List<pw.Widget>> classificador(List poder, [TemaFicha tema = TemaFicha.padrao]) async {

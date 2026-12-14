@@ -242,7 +242,7 @@ class Printer {
       pw.Container(
         width: contentWidth,
         padding: padding,
-        color: tema.pdfCorpoPri,
+        // color: tema.pdfCorpoPri,
         child: filho,
       );
 
@@ -535,6 +535,7 @@ class Printer {
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
         sectionHeader('Poderes', r["poderes"]),
+        pw.SizedBox(height: 7),
         ...await WidPdgPoderes.classificador(lista, tema),
       ],
     );
@@ -569,14 +570,23 @@ class Printer {
   static pw.Widget ofensiva() {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      mainAxisSize: pw.MainAxisSize.max,
       children: [
         sectionHeader('Ofensiva'),
-        painel(pw.RichText(
-          text: pw.TextSpan(children: [
-            pw.TextSpan(text: 'Bônus de Iniciativa: ', style: negrito),
-            pw.TextSpan(text: comSinal(personagem.iniciativa())),
-          ]),
-        )),
+        painel(
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.end,
+            children: [
+              pw.RichText(
+                text: pw.TextSpan(children: [
+                  pw.TextSpan(text: 'Bônus de Iniciativa: ', style: negrito),
+                  pw.TextSpan(text: comSinal(personagem.iniciativa())),
+                ]),
+              ),
+            ],
+          ),
+        ),
+
         for (Map linha in Ofensiva.linhas()) _blocoAtaque(linha),
       ],
     );

@@ -52,10 +52,10 @@ class PowerGeneric{
     pw.TextSpan(
       text: textoPontos(ef.custearAlteracoes()),
       style: pw.TextStyle(
-        fontWeight: pw.FontWeight.bold,
+        fontWeight: altenativo ? pw.FontWeight.normal : pw.FontWeight.bold,
         fontStyle: altenativo ? pw.FontStyle.italic : pw.FontStyle.normal,
-        color: tema.pdfTextoCabecalho,
-        background: pw.BoxDecoration(color: tema.pdfCabecalhoPri),
+        // color: tema.pdfTextoCabecalho,
+        // background: pw.BoxDecoration(color: tema.pdfCabecalhoPri),
       ),
     ),
   ];
