@@ -320,6 +320,19 @@ class Efeito{
     return limite < 1 ? 1 : limite;
   }
 
+  static int custoBaseInteiro(num custoBase){
+    /*
+      Custo-base na escala usada por custearAlteracoes, em que 0 vale
+      "1 ponto a cada 2 graduações" e -1 "1 a cada 3".
+      Frações do catálogo (Perícia Aumentada: 0.5) viram essa escala:
+        0.5 -> 0 (1 a cada 2), 1/3 -> -1 (1 a cada 3)
+    */
+    if(custoBase > 0 && custoBase < 1){
+      return 2 - (1 / custoBase).round();
+    }
+    return custoBase.toInt();
+  }
+
   void addModificador(objModificador){
     if(objModificador["grad"] == null){
       objModificador["grad"] = 1;
@@ -434,8 +447,8 @@ class Efeito{
     // Finalizar custeio
     int custoBase = 0;
     if(_padraoEfeito["custo_base"] != null){ // Caso algum filho com custo variado
-      custoBase = _padraoEfeito["custo_base"];
-    }    
+      custoBase = custoBaseInteiro(_padraoEfeito["custo_base"]);
+    }
     int custoPorG = custoBase + custoAcao + custoDurcao + custoAlcance + custoModGrad;
 
     int custoFinal = 0;
