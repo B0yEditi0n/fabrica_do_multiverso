@@ -68,8 +68,99 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
     return 1;
   }
 
+  void _alterarValor(int index, String value) {
+    if (int.tryParse(value) != null) {
+      personagem.defesas.listaDefesas[index]["valor"] = int.parse(value);
+    }
+    setState(() {
+      custoTotal = personagem.defesas.calculaTotal();
+    });
+  }
+
+  Widget _cartaoDesktop(int index) {
+    Defesa defesa = Defesa();
+    // Coloca uma exessão para Resistência
+    if (listDefesa[index]["id"] == "D004") defesa = Resistencia();
+    defesa.init(listDefesa[index]);
+    final bool resistencia = listDefesa[index]["id"] == "D004";
+    final ColorScheme cores = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    listDefesa[index]["nome"],
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                BotaoAjuda(modulo: 'defesas', id: listDefesa[index]["id"]),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // Resistência não tem campo: não pode ser comprada
+            resistencia
+                ? SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: Text('Não é comprada diretamente',
+                          style: TextStyle(color: cores.onSurfaceVariant)),
+                    ),
+                  )
+                : SizedBox(
+                    width: 120,
+                    child: TextField(
+                      controller: listInputs[index],
+                      keyboardType: TextInputType.number,
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.digitsOnly
+                      ],
+                      enabled: !listDefesa[index]["imune"],
+                      textAlign: TextAlign.center,
+                      onChanged: (value) => _alterarValor(index, value),
+                    ),
+                  ),
+            const SizedBox(height: 8),
+            Text(
+              "Total ${defesa.bonusTotal()}",
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _layoutDesktop() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Defesas'),
+        leading: botaoVoltar(context),
+        actions: [TotalBarra('Total: $custoTotal')],
+      ),
+      body: LarguraMaxima(
+        maxima: 1100,
+        child: GridView.builder(
+          padding: paddingDesktop,
+          gridDelegate: gradeDesktop(larguraItem: 300, alturaItem: 180),
+          itemCount: listDefesa.length,
+          itemBuilder: (context, index) => _cartaoDesktop(index),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (ehDesktop(context)) return _layoutDesktop();
+
     return Scaffold(
         appBar: AppBar(
           //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -124,14 +215,7 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
                               ),
-                              onChanged: (value) =>{
-                                if(int.tryParse(value) != null){
-                                  personagem.defesas.listaDefesas[index]["valor"] = int.parse(value),
-                                },                                
-                                setState(() {
-                                  custoTotal = personagem.defesas.calculaTotal();
-                                }),
-                              }
+                              onChanged: (value) => _alterarValor(index, value),
                             ),
                           ) : const SizedBox(),
 

@@ -68,8 +68,98 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
     super.dispose();
   }
 
+  // Campo de valor da habilidade (mesmo no celular e no computador)
+  Widget _campo(int index) {
+    return TextField(
+      controller: listInputs[index],
+      textAlign: TextAlign.center,
+      keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: false),
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.allow(RegExp(r'^-?\d*')),
+      ],
+      onChanged: ((value) => {
+        currentHabi = personagem.habilidades.getIndex(index),
+        if (
+          int.tryParse(value) != null &&
+          int.parse(value) >= -5
+          ){
+          currentHabi.valor = int.parse(value),
+          currentHabi.ausente = false,
+        }else if (
+          ( value == '-' ) || 
+          (int.tryParse(value) != null && int.parse(value) < -5)
+          ){
+          currentHabi.valor = -5,
+          currentHabi.ausente = true,
+        },
+
+        personagem.habilidades.listHab[index] = currentHabi.objHabilidade(),
+
+        setState(() {
+          bonusTotal[index] = currentHabi.valorTotal();
+          custoTotal = personagem.habilidades.calculaTotal();                          
+        }),
+
+      }),
+    );
+  }
+
+  Widget _cartaoDesktop(int index) {
+    bool ausente = personagem.habilidades.listHab[index]["ausente"] == true;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    listHabilidade[index]["nome"],
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                BotaoAjuda(modulo: 'habilidades', id: listHabilidade[index]["id"]),
+              ],
+            ),
+            SizedBox(width: 120, child: _campo(index)),
+            const SizedBox(height: 8),
+            Text(
+              ausente ? "Ausente" : "Valor total ${bonusTotal[index]}",
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _layoutDesktop() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Habilidades'),
+        leading: botaoVoltar(context),
+        actions: [TotalBarra('Total: $custoTotal')],
+      ),
+      body: LarguraMaxima(
+        maxima: 1100,
+        child: GridView.builder(
+          padding: paddingDesktop,
+          gridDelegate: gradeDesktop(larguraItem: 260, alturaItem: 170),
+          itemCount: listHabilidade.length,
+          itemBuilder: (context, index) => _cartaoDesktop(index),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (ehDesktop(context)) return _layoutDesktop();
+
     // Obtém a largura da tela
     double screenWidth = MediaQuery.of(context).size.width; // print(screenWidth); // deixar guardado para futuros debug
     // Define o número de colunas com base na largura da tela
@@ -113,38 +203,7 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
                         BotaoAjuda(modulo: 'habilidades', id: listHabilidade[index]["id"]),
                       ],
                     ),
-                    TextField(
-                      controller: listInputs[index],
-                      textAlign: TextAlign.center,
-                      keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: false),
-                      inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.allow(RegExp(r'^-?\d*')),
-                      ],
-                      onChanged: ((value) => {
-                        currentHabi = personagem.habilidades.getIndex(index),
-                        if (
-                          int.tryParse(value) != null &&
-                          int.parse(value) >= -5
-                          ){
-                          currentHabi.valor = int.parse(value),
-                          currentHabi.ausente = false,
-                        }else if (
-                          ( value == '-' ) || 
-                          (int.tryParse(value) != null && int.parse(value) < -5)
-                          ){
-                          currentHabi.valor = -5,
-                          currentHabi.ausente = true,
-                        },
-
-                        personagem.habilidades.listHab[index] = currentHabi.objHabilidade(),
-
-                        setState(() {
-                          bonusTotal[index] = currentHabi.valorTotal();
-                          custoTotal = personagem.habilidades.calculaTotal();                          
-                        }),
-
-                      }),
-                    ),  
+                    _campo(index),
 
                     // Bonus total da habilidade
                     personagem.habilidades.listHab[index]["ausente"]

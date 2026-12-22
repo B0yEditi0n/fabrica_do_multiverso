@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 
 // Instancia de Poderes
 import 'package:fabrica_do_multiverso/script/ficha.dart';
@@ -33,9 +34,11 @@ class _ScreenComplicacoesState extends State<ScreenComplicacoes> {
           title: const Text("Complicações"),
         ),
 
-        body: ListView.builder(
+        body: LarguraMaxima(
+          maxima: 900,
+          child: ListView.builder(
           // Espaço no fim para o botão flutuante não cobrir o último item
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: ehDesktop(context) ? paddingDesktop : const EdgeInsets.only(bottom: 88),
           itemCount: editComplicacoes.length,
           itemBuilder: (BuildContext context, int index){
             return InkWell(
@@ -90,13 +93,14 @@ class _ScreenComplicacoesState extends State<ScreenComplicacoes> {
           },
           
         ),
+        ),
 
         //# Icone de Adicionar Novos Poderes
 
-        floatingActionButton: FloatingActionButton(
+        floatingActionButton: botaoAdicionar(
+          context,
           tooltip: 'Adicionar Complicação',
-          child: const Icon(Icons.add),
-          // Ação e PopUP
+          rotulo: 'Adicionar complicação',
           onPressed: () async => {
             complicacaoObj = {},
             complicacaoObj = await abrirPopup<Map<String, String>>(

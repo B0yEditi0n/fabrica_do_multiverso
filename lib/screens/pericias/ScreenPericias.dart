@@ -95,8 +95,182 @@ class _ScreenPericiasState extends State<ScreenPericias> {
     }
   }
 
+  void _alterarValor(int index, String value) {
+    if (RegExp(r'^[0-9]').hasMatch(value)) {
+      listaPercias[index]["valor"] = int.parse(value);
+    }
+    setState(() {
+      custoTotal = personagem.pericias.calculaTotal();
+    });
+
+    // Atualiza Lista de Bonus de Adição
+    personagem.validador.updatePericiaBonus();
+  }
+
+  void _remover(int index) {
+    // Remove dos Poderes associados a esse bonus
+    // (especialidades não têm idCriacao nem bônus em poderes)
+    final String? idCriacao = listaPercias[index]["idCriacao"];
+    if (idCriacao != null) {
+      personagem.validador.deletePericiaWhere(idCriacao);
+    }
+
+    setState(() {
+      listaPercias.removeAt(index);
+      // Mantém os campos alinhados com a lista e o custo atualizado
+      if (index < listInputs.length) {
+        listInputs.removeAt(index);
+      }
+      custoTotal = personagem.pericias.calculaTotal();
+    });
+  }
+
+  Future<void> _editar(int index) async {
+    //? efetua o loading novament para alteração de pericias adicionais
+    if (["PericiaAdiciona", "PericiaAddAcerto"].contains(listaPercias[index]["classe"])) {
+      Map mapPericiaReturn;
+      mapPericiaReturn = await abrirPopup<Map>(
+            context, PopUpAddSkill(obj: listaPercias[index])
+          ) ?? {};
+      if (mapPericiaReturn.isNotEmpty) {
+        if (mapPericiaReturn["remove"] == null || mapPericiaReturn["remove"] == false) {
+          Pericia mntPericia;
+          if (mapPericiaReturn["class"] == "PericiaAddAcerto") {
+            mntPericia = PericiaAddAcerto();
+          } else if (mapPericiaReturn["class"] == "PericiaAdiciona") {
+            mntPericia = PericiaAdiciona();
+          } else {
+            mntPericia = Pericia();
+          }
+
+          mntPericia.init(mapPericiaReturn);
+
+          setState(() {
+            listaPercias[index] = mntPericia.returnObj();
+          });
+        } else if (mapPericiaReturn["remove"] == true) { // caso remove venha true é um pedido de remoção
+          // Atualiza as Lista de perícias
+          setState(() {
+            listaPercias.removeAt(index);
+          });
+          _updateTextInputList();
+        }
+
+        // Atualiza Lista de Bonus de Adição
+        personagem.validador.updatePericiaBonus();
+      }
+    }
+  }
+
+  Future<void> _adicionar() async {
+    mapPericiaReturn = await abrirPopup<Map>(
+          context, PopUpAddSkill(obj: {})
+        ) ?? {};
+    appendNewListFields();
+  }
+
+  Widget _cartaoDesktop(int index) {
+    final Pericia pericia = Pericia();
+    final bool editavel =
+        ["PericiaAdiciona", "PericiaAddAcerto"].contains(listaPercias[index]["classe"]);
+    final String nome = listaPercias[index]["escopo"] != null
+        ? "${listaPercias[index]["nome"]}: (${listaPercias[index]["escopo"]})"
+        : listaPercias[index]["nome"];
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: editavel ? () => _editar(index) : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      nome,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  BotaoAjuda(modulo: 'pericias', id: listaPercias[index]["id"]),
+                  if (listaPercias[index]["classe"] != "Pericia")
+                    IconButton(
+                      tooltip: 'Remover perícia',
+                      icon: const Icon(Icons.delete),
+                      onPressed: () => _remover(index),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 90,
+                    child: index < listInputs.length
+                        ? TextField(
+                            controller: listInputs[index],
+                            keyboardType: TextInputType.number,
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            textAlign: TextAlign.center,
+                            decoration: const InputDecoration(labelText: 'Grad.'),
+                            onChanged: (value) => _alterarValor(index, value),
+                          )
+                        : const SizedBox(),
+                  ),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Text(
+                      pericia.init(listaPercias[index])
+                          ? "Total ${pericia.bonusTotal()}"
+                          : "Total",
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _layoutDesktop() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Perícias'),
+        leading: botaoVoltar(context),
+        actions: [TotalBarra('Total: $custoTotal')],
+      ),
+      body: LarguraMaxima(
+        maxima: 1200,
+        child: GridView.builder(
+          padding: paddingDesktop,
+          gridDelegate: gradeDesktop(larguraItem: 300, alturaItem: 140),
+          itemCount: listaPercias.length,
+          itemBuilder: (context, index) => _cartaoDesktop(index),
+        ),
+      ),
+      floatingActionButton: botaoAdicionar(
+        context,
+        tooltip: 'Adicionar Poder',
+        rotulo: 'Adicionar perícia',
+        onPressed: _adicionar,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (ehDesktop(context)) return _layoutDesktop();
+
     double screenWidth = MediaQuery.of(context).size.width;
     //print(screenWidth); // deixar guardado para futuros debug
     int crossAxisCount = 2;
@@ -189,17 +363,7 @@ class _ScreenPericiasState extends State<ScreenPericias> {
                                           decoration: const InputDecoration(
                                             border: OutlineInputBorder(),
                                           ),
-                                          onChanged: (value) =>{
-                                            if(RegExp(r'^[0-9]').hasMatch(value)){
-                                              listaPercias[index]["valor"] = int.parse(value),
-                                            },                                
-                                            setState(() {
-                                              custoTotal = personagem.pericias.calculaTotal();
-                                            }),
-
-                                            // Atualiza Lista de Bonus de Adição
-                                            personagem.validador.updatePericiaBonus()
-                                          }
+                                          onChanged: (value) => _alterarValor(index, value),
                                         ) : const SizedBox(),
                                       ),
                                   
@@ -218,64 +382,12 @@ class _ScreenPericiasState extends State<ScreenPericias> {
                             IconButton(
                               icon: const Icon(Icons.delete),
 
-                              onPressed: (){
-                                // Remove dos Poderes associados a esse bonus
-                                // (especialidades não têm idCriacao nem bônus em poderes)
-                                final String? idCriacao = listaPercias[index]["idCriacao"];
-                                if(idCriacao != null){
-                                  personagem.validador.deletePericiaWhere(idCriacao);
-                                }
-
-                                setState(() {
-                                  listaPercias.removeAt(index);
-                                  // Mantém os campos alinhados com a lista e o custo atualizado
-                                  if(index < listInputs.length){ listInputs.removeAt(index); }
-                                  custoTotal = personagem.pericias.calculaTotal();
-                                });
-                                  
-                              },
+                              onPressed: () => _remover(index),
                             ) : const SizedBox(),
                           ],
                         ),
 
-                        onTap: () async {
-                          //? efetua o loading novament para alteração de pericias adicionais
-                          if(["PericiaAdiciona", "PericiaAddAcerto"].contains(listaPercias[index]["classe"])){
-                            Map mapPericiaReturn;
-                            mapPericiaReturn = await abrirPopup<Map>(
-                              context, PopUpAddSkill(obj: listaPercias[index])
-                            ) ?? {};
-                            if(mapPericiaReturn.isNotEmpty){
-                              if(mapPericiaReturn["remove"] == null || mapPericiaReturn["remove"] == false){
-                                Pericia mntPericia;
-                                if(mapPericiaReturn["class"] == "PericiaAddAcerto"){
-                                  mntPericia = PericiaAddAcerto();
-                                }else if(mapPericiaReturn["class"] == "PericiaAdiciona"){
-                                  mntPericia = PericiaAdiciona();
-                                }else{
-                                  mntPericia = Pericia();
-                                }
-
-                                mntPericia.init(mapPericiaReturn);
-
-                                setState(() {                                    
-                                  listaPercias[index] = mntPericia.returnObj();
-                                });
-
-                              }else if(mapPericiaReturn["remove"] == true){ // caso remove venha true é um pedido de remoção
-                                // Atualiza as Lista de perícias  
-                                setState(() {
-                                  listaPercias.removeAt(index);
-                                });
-                                _updateTextInputList();
-                              }
-
-
-                              // Atualiza Lista de Bonus de Adição
-                              personagem.validador.updatePericiaBonus();
-                            }
-                          }
-                        },
+                        onTap: () => _editar(index),
                       ),
                     );
                   },
@@ -293,18 +405,12 @@ class _ScreenPericiasState extends State<ScreenPericias> {
         )),
 
       //# Botão de Adicionar novas Perícias
-      floatingActionButton: FloatingActionButton(
-          tooltip: 'Adicionar Poder',
-          child: const Icon(Icons.add),
-          // Ação e PopUP
-          onPressed: () async => {
-            mapPericiaReturn = await abrirPopup<Map>(
-              context, PopUpAddSkill(obj: {})
-            ) ?? {},
-
-            appendNewListFields()
-          }
-        ),
+      floatingActionButton: botaoAdicionar(
+        context,
+        tooltip: 'Adicionar Poder',
+        rotulo: 'Adicionar perícia',
+        onPressed: _adicionar,
+      ),
     );
   }
 }

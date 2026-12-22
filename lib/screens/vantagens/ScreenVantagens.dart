@@ -62,8 +62,136 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
     }
   }
 
+  void _remover(int index) {
+    // Vantagens concedidas por poder só saem junto com o poder
+    if (addVantagens[index]["addByPower"] != true) {
+      setState(() {
+        addVantagens.removeAt(index);
+        cutoTotal = personagem.vantagens.cutoTotal();
+        // Devolve a vantagem removida à lista de disponíveis
+        updateAvaliableAdvantage();
+      });
+    }
+  }
+
+  Future<void> _editar(int index) async {
+    // Ao selecionar uma vantagem já adicionada
+    if (addVantagens[index]["desc"] || addVantagens[index]["graduado"]) {
+      objVantagems = {};
+      objVantagems = await abrirPopup<Map>(
+            context,
+            // Edita uma cópia: cancelar não altera a vantagem da ficha
+            PopUpAddVantagem(repertorioVantagens: vantagensDisponiveis, obj: Map.from(addVantagens[index]))
+          ) ?? {};
+
+      if (objVantagems.isNotEmpty) {
+        addVantagens[index] = objVantagems;
+        setState(() {
+          cutoTotal = personagem.vantagens.cutoTotal();
+        });
+      }
+    }
+  }
+
+  Future<void> _adicionar() async {
+    objVantagems = {};
+    objVantagems = await abrirPopup<Map>(
+          context,
+          PopUpAddVantagem(repertorioVantagens: vantagensDisponiveis, obj: {})
+        ) ?? {};
+    if (objVantagems.isNotEmpty) {
+      _addNewAdvantage(objVantagems);
+    }
+    setState(() {
+      cutoTotal = personagem.vantagens.cutoTotal();
+    });
+  }
+
+  Widget _cartaoDesktop(int index) {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    final Map v = addVantagens[index];
+    final Vantagem atual = Vantagem();
+    atual.init(v);
+    final int grad = atual.returnTotalGrad();
+    final bool editavel = v["desc"] == true || v["graduado"] == true;
+    final bool porPoder = v["addByPower"] == true;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: editavel ? () => _editar(index) : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      grad == 1 ? v["nome"] : "${v["nome"]} [$grad]",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    if (v["txtDec"].isNotEmpty || porPoder)
+                      Text(
+                        [
+                          if (v["txtDec"].isNotEmpty) v["txtDec"],
+                          if (porPoder) 'concedida por poder',
+                        ].join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: cores.onSurfaceVariant),
+                      ),
+                  ],
+                ),
+              ),
+              BotaoAjuda(modulo: 'vantagens', id: v["id"]),
+              IconButton(
+                tooltip: porPoder ? 'Sai junto com o poder' : 'Remover vantagem',
+                icon: const Icon(Icons.delete),
+                onPressed: porPoder ? null : () => _remover(index),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _layoutDesktop() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Vantagens'),
+        leading: botaoVoltar(context),
+        actions: [TotalBarra('Total: $cutoTotal')],
+      ),
+      body: LarguraMaxima(
+        maxima: 1200,
+        child: addVantagens.isEmpty
+            ? const Center(child: Text('Nenhuma vantagem adicionada.'))
+            : GridView.builder(
+                padding: paddingDesktop,
+                gridDelegate: gradeDesktop(larguraItem: 420, alturaItem: 96),
+                itemCount: addVantagens.length,
+                itemBuilder: (context, index) => _cartaoDesktop(index),
+              ),
+      ),
+      floatingActionButton: botaoAdicionar(
+        context,
+        tooltip: 'Adicionar Vantagem',
+        rotulo: 'Adicionar vantagem',
+        onPressed: _adicionar,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (ehDesktop(context)) return _layoutDesktop();
+
     return Scaffold(
       appBar: AppBar(
         //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -113,18 +241,7 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
                               BotaoAjuda(modulo: 'vantagens', id: addVantagens[index]["id"]),
                               IconButton(
                               icon: const  Icon(Icons.delete),
-                              onPressed: () =>{  
-                                  // Vantagens concedidas por poder só saem junto com o poder
-                                  if(addVantagens[index]["addByPower"] != true){
-                                    setState(() {
-                                      addVantagens.removeAt(index);
-                                      cutoTotal = personagem.vantagens.cutoTotal();
-                                      // Devolve a vantagem removida à lista de disponíveis
-                                      updateAvaliableAdvantage();
-                                    })
-                                  }
-                                  
-                                }
+                              onPressed: () => _remover(index),
                               ),
                             ]),
                           ),
@@ -132,27 +249,7 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
                       )
                     ]
                   ),
-                  onTap: () async{
-                    // Ao selecionar uma vantagem já adicionada
-                    if(addVantagens[index]["desc"] 
-                    || addVantagens[index]["graduado"]){
-                      objVantagems = {};
-                      objVantagems = await abrirPopup<Map>(
-                        context,
-                        // Edita uma cópia: cancelar não altera a vantagem da ficha
-                        PopUpAddVantagem(repertorioVantagens: vantagensDisponiveis, obj: Map.from(addVantagens[index]))
-                      ) ?? {};
-                      
-                      if(objVantagems.isNotEmpty){ 
-                        addVantagens[index] = objVantagems;
-                        setState(() {                        
-                          cutoTotal = personagem.vantagens.cutoTotal();
-                        });
-                      }
-                    }
-                
-                  },
-                
+                  onTap: () => _editar(index),
                 );
               },
               
@@ -167,20 +264,11 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
         ],
       )),
 
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: botaoAdicionar(
+        context,
         tooltip: 'Adicionar Vantagem',
-        child: const Icon(Icons.add),
-        onPressed: () async => {
-          objVantagems = {},
-          objVantagems = await abrirPopup<Map>(
-            context,
-            PopUpAddVantagem(repertorioVantagens: vantagensDisponiveis, obj: {})
-          ) ?? {},
-          if(objVantagems.isNotEmpty){ _addNewAdvantage(objVantagems) },
-          setState((){
-            cutoTotal = personagem.vantagens.cutoTotal();
-          })
-        },
+        rotulo: 'Adicionar vantagem',
+        onPressed: _adicionar,
       ),
     );
   }

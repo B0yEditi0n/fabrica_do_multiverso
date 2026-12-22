@@ -1,6 +1,7 @@
 // Layout de computador (>= 900px): menu lateral fixo e seções abertas no
 // painel ao lado. Abaixo de 900px continua o layout de celular (Drawer).
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -83,6 +84,15 @@ void main() {
         "titulo": "Motivação: responsabilidade com a cidade inteira",
         "desc": "Texto longo para forçar quebra de linha no cartão da lista."
       });
+      // Vantagens com graduação e descrição longas nos cartões
+      final List catalogo =
+          jsonDecode(File('assets/vantagens.json').readAsStringSync());
+      for (final String id in ["V054", "V090", "V052"]) {
+        final Map v = Map.from(catalogo.firstWhere((v) => v["id"] == id));
+        v["graduacao"] = 2;
+        v["txtDec"] = "descrição bem comprida para testar o corte do texto no cartão";
+        personagem.vantagens.listaVantagens.add(v);
+      }
 
       await tester.pumpWidget(FabricaHerois());
       await assentar(tester);
