@@ -6,6 +6,9 @@
 #                 https://b0yediti0n.github.io/fabrica_do_multiverso/
 #   3. android  - APK de release disponível como artefato da execução
 #
+# Quando o push vem de um pull request mesclado, o APK também é publicado em um
+# GitHub Release novo, com a tag v<versão do pubspec>-build.<nº da execução>.
+#
 # Ao subir uma tag "v*" (ex.: git tag v1.1.0 && git push origin v1.1.0),
 # o APK (e o AAB, se houver assinatura) também é anexado a um GitHub Release.
 #
@@ -29,7 +32,8 @@ on:
 
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  # Não interrompe uma execução em andamento: ela pode estar gerando um Release
+  cancel-in-progress: false
 
 env:
   FLUTTER_VERSION: "3.50.1"
@@ -137,7 +141,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: write # anexar arquivos ao Release nas tags
+      contents: write # criar o Release e anexar os arquivos
+      pull-requests: read # descobrir se o push veio de um pull request
     steps:
       - uses: actions/checkout@v4
 
@@ -210,6 +215,32 @@ jobs:
           name: android-${{ github.run_number }}
           path: dist/*
           retention-days: 30
+
+      # Vale para merge, squash e rebase; push direto não gera Release
+      - name: Verificar se veio de um pull request
+        id: pr
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          numero=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$GITHUB_SHA\")][0].number // empty")
+          if [ -z "$numero" ]; then
+            echo "Push direto, sem pull request: nenhum Release será criado."
+            exit 0
+          fi
+          versao=$(sed -nE 's/^version:[[:space:]]*([0-9.]+).*/\1/p' pubspec.yaml)
+          echo "numero=$numero" >> "$GITHUB_OUTPUT"
+          echo "tag=v$versao-build.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar Release (pull request mesclado)
+        if: steps.pr.outputs.numero != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.pr.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*
+          generate_release_notes: true
 
       - name: Publicar Release (tags v*)
         if: startsWith(github.ref, 'refs/tags/v')

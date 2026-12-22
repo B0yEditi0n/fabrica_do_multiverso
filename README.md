@@ -23,7 +23,7 @@ O fluxo fica em `.github/workflows/deploy.yml` e roda a cada push em `desenvolvi
 | Testes | `flutter analyze` (só erros bloqueiam) e `flutter test`. Se falhar, nada é publicado. |
 | Web | `flutter build web --base-href /fabrica_do_multiverso/` e publicação no GitHub Pages. |
 | Android | APK de release, disponível em Actions > execução > Artifacts (guardado por 30 dias). |
-| Release | Numa tag `v*`, o APK (e o AAB, se houver assinatura) é anexado a um GitHub Release. |
+| Release | A cada pull request mesclado (tag automática `v<versão>-build.<nº>`) ou numa tag `v*`, o APK (e o AAB, se houver assinatura) é anexado a um GitHub Release. |
 
 Para publicar uma versão:
 
