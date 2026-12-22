@@ -71,10 +71,10 @@ void main() {
     final String? raiz = Platform.environment['FLUTTER_ROOT'];
     if (raiz == null) return;
     final FontLoader roboto = FontLoader('Roboto');
-    for (final String peso in ['regular', 'medium', 'bold']) {
+    for (final String peso in ['Regular', 'Medium', 'Bold']) {
       final File arq = File(
-          '$raiz/bin/cache/artifacts/material_fonts/roboto-$peso.ttf');
-      if (!arq.existsSync()) return;
+          '$raiz/bin/cache/artifacts/material_fonts/Roboto-$peso.ttf');
+      // O nome diferencia maiúsculas no Linux (CI); se faltar, o teste falha
       roboto.addFont(arq
           .readAsBytes()
           .then((b) => ByteData.sublistView(Uint8List.fromList(b))));
