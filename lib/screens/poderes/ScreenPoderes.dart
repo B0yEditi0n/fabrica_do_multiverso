@@ -4,6 +4,8 @@ import 'package:fabrica_do_multiverso/script/poderes/lib_custos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_areaCopia.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
+import 'package:fabrica_do_multiverso/screens/poderes/poderes/cartao_poder.dart';
 
 // Screens de poderes
 import 'package:fabrica_do_multiverso/screens/poderes/ScreenEditorPoderes.dart';
@@ -72,8 +74,120 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
     _carregarDados();
   }
 
+  Future<void> _remover(int index) async {
+    // Aciona o destrutor
+    Map objInit = personagem.poderes.poderesLista[index];
+
+    if(objInit["class"] != "PacotesEfeitos"){
+      Efeito killPower = Efeito.porClasse(objInit["class"]);
+      await killPower.reinstanciarMetodo(objInit);
+      killPower.destrutor();
+    }else{
+      PacotesEfeitos killEfeitos = PacotesEfeitos();
+      await killEfeitos.instanciarMetodo(objInit);
+      killEfeitos.destrutor();
+    }
+
+    personagem.poderes.poderesLista.removeAt(index);
+    setState(() {
+      poderes = personagem.poderes.listaDePoderes();
+    });
+  }
+
+  Future<void> _abrir(int index) async {
+    atualizarValores(){
+      setState(() {
+        poderes = personagem.poderes.listaDePoderes();
+      });
+    }
+    Map? returnObjPoder;
+    Map inputObjEfeito = personagem.poderes.poderesLista[index];
+    if(!["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"])){
+      returnObjPoder = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => powerEdit(objEfeito: inputObjEfeito)),
+      );
+    }else{
+      returnObjPoder = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => ControladorDePacotes(objPacote: inputObjEfeito)),
+      );
+    };
+    // Voltar pelo botão do sistema não devolve nada: mantém o poder
+    if(returnObjPoder != null && returnObjPoder.isNotEmpty){
+      personagem.poderes.poderesLista[index] = returnObjPoder;
+    }
+
+    // Atualiza os Poderes
+    atualizarValores();
+  }
+
+  Future<void> _adicionar() async {
+    objEfeito = {};
+    objEfeito = await abrirPopup<Map>(
+      context,
+      DynamicDialog(tipo: "", descNome: true),
+    ) ?? {};
+    //! Atualiza a Lista de poderes
+    if(objEfeito.isNotEmpty){
+      _addPoderes(objEfeito);
+    }
+  }
+
+  Widget _botaoAdicionar() {
+    return botaoAdicionar(
+      context,
+      tooltip: 'Adicionar Poder',
+      rotulo: 'Adicionar poder',
+      onPressed: _adicionar,
+    );
+  }
+
+  //# Layout de computador
+
+  Widget _cartaoDesktop(int index) {
+    final Map p = poderes[index];
+    final bool ePacote = ["EfeitosAlternativos", "PacotesEfeitos"].contains(p["class"]);
+    final Map item = personagem.poderes.poderesLista[index];
+    final String pontos = ePacote && CustoPoderes.eEquipamento(item)
+      ? "${CustoPoderes.custoBruto(item)} pontos de equipamento"
+      : "${CustoPoderes.custoItem(item)} pontos";
+    return CartaoPoder(
+      titulo: ePacote ? "${p["efeito"]}: ${p["nome"]}" : "${p["nome"]}",
+      subtitulo: ePacote ? pontos : "${p["efeito"]} ${p["graduacao"]} • $pontos",
+      efeitos: ePacote ? CartaoPoder.nomesEfeitos(p["efeitos"]) : const [],
+      onTap: () => _abrir(index),
+      onCopiar: () => _copiar(index),
+      onRemover: () => _remover(index),
+    );
+  }
+
+  Widget _layoutDesktop() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Poderes'),
+        leading: botaoVoltar(context),
+        actions: [TotalBarra('Total: ${personagem.poderes.calculaTotal()}')],
+      ),
+      body: LarguraMaxima(
+        maxima: 1200,
+        child: poderes.isEmpty
+          ? const Center(child: Text('Nenhum poder adicionado.'))
+          : SingleChildScrollView(
+              padding: paddingDesktop,
+              child: GradePoderes(cartoes: [
+                for (int i = 0; i < poderes.length; i++) _cartaoDesktop(i),
+              ]),
+            ),
+      ),
+      floatingActionButton: _botaoAdicionar(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (ehDesktop(context)) return _layoutDesktop();
+
     return Scaffold(
         appBar: AppBar(
           //backgroundColor: Theme.of(context).colorScheme.inversePrimary,          
@@ -125,25 +239,7 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
 
                     IconButton(
                       icon: const  Icon(Icons.delete),
-                      onPressed: ()async {
-                        // Aciona o destrutor
-                        Map objInit = personagem.poderes.poderesLista[index];
-
-                        if(objInit["class"] != "PacotesEfeitos"){
-                          Efeito killPower = Efeito.porClasse(objInit["class"]);
-                          await killPower.reinstanciarMetodo(objInit);
-                          killPower.destrutor();
-                        }else{
-                          PacotesEfeitos killEfeitos = PacotesEfeitos();
-                          await killEfeitos.instanciarMetodo(objInit);
-                          killEfeitos.destrutor();
-                        }
-
-                        personagem.poderes.poderesLista.removeAt(index);
-                        setState(() {
-                          poderes = personagem.poderes.listaDePoderes();  
-                        });
-                      }
+                      onPressed: () => _remover(index)
                     ),
                   ],
                   )
@@ -168,34 +264,7 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
                 ) : const SizedBox()
               ],
             ),
-            onTap: () async{
-               atualizarValores(){
-                setState(() {
-                  poderes = personagem.poderes.listaDePoderes();
-                });
-              }
-              Map? returnObjPoder;
-              Map inputObjEfeito = personagem.poderes.poderesLista[index];
-              if(!["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"])){
-                returnObjPoder = await Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => powerEdit(objEfeito: inputObjEfeito)),
-                );
-              }else{
-                returnObjPoder = await Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => ControladorDePacotes(objPacote: inputObjEfeito)),
-                );
-              };
-              // Voltar pelo botão do sistema não devolve nada: mantém o poder
-              if(returnObjPoder != null && returnObjPoder.isNotEmpty){
-                personagem.poderes.poderesLista[index] = returnObjPoder;
-              }
-
-              // Atualiza os Poderes
-              atualizarValores();
-              
-            },
+            onTap: () => _abrir(index),
             );
           },
           
@@ -203,22 +272,7 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
 
         //# Icone de Adicionar Novos Poderes
 
-        floatingActionButton: FloatingActionButton(
-          tooltip: 'Adicionar Poder',
-          child: const Icon(Icons.add),
-          // Ação e PopUP
-          onPressed: () async => {
-            objEfeito = {},
-            objEfeito = await abrirPopup<Map>(
-              context,
-              DynamicDialog(tipo: "", descNome: true),
-            ) ?? {},
-            //! Atualiza a Lista de poderes
-            if(objEfeito.isNotEmpty){
-              _addPoderes(objEfeito)
-            }            
-          },
-        ),
+        floatingActionButton: _botaoAdicionar(),
     );
   }
 }

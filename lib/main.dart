@@ -345,6 +345,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
   ];
 
   int _secao = 0; // 0 = Visão geral; i = _secoes[i - 1]
+  GlobalKey<NavigatorState> _navPainel = GlobalKey<NavigatorState>();
   Timer? _autoSalvar;
   String _ultimoJson = '';
 
@@ -375,10 +376,35 @@ class _ScreenInicialState extends State<ScreenInicial> {
     });
   }
 
-  void _irPara(int secao) {
-    if (secao == _secao) return;
-    setState(() => _secao = secao);
+  // Fecha o editor de poder/pacote aberto no painel. Ele só devolve o que
+  // foi editado ao fechar: sem isso, sair pelo menu perderia a edição.
+  Future<void> _fecharEditores() async {
+    final NavigatorState? painel = _navPainel.currentState;
+    while (painel != null && painel.mounted && painel.canPop()) {
+      await painel.maybePop();
+      // Deixa a tela de baixo gravar o poder devolvido antes de seguir
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  Future<void> _irPara(int secao) async {
+    await _fecharEditores();
+    if (!mounted) return;
+    if (secao != _secao) {
+      setState(() {
+        _secao = secao;
+        // Seção nova a cada troca, como no celular
+        _navPainel = GlobalKey<NavigatorState>();
+      });
+    }
     _salvarLocal();
+  }
+
+  Future<void> _salvarExportar() async {
+    await _fecharEditores();
+    if (!mounted) return;
+    showDialog(
+        context: context, builder: (context) => SavePopUp(fileImg: fileImg));
   }
 
   Widget _layoutDesktop() {
@@ -395,8 +421,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                 child: _secao == 0
                     ? _visaoGeralDesktop()
                     : Navigator(
-                        // Seção nova a cada troca, como no celular
-                        key: ValueKey(_secao),
+                        key: _navPainel,
                         onGenerateRoute: (_) => MaterialPageRoute(
                           builder: (_) => _secoes[_secao - 1].$3(),
                         ),
@@ -563,9 +588,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                   _itemMenu(
                     icone: BootstrapIcons.floppy2_fill,
                     titulo: 'Salvar / exportar',
-                    onTap: () => showDialog(
-                        context: context,
-                        builder: (context) => SavePopUp(fileImg: fileImg)),
+                    onTap: _salvarExportar,
                   ),
                   _itemMenu(
                     icone: BootstrapIcons.file_arrow_up_fill,

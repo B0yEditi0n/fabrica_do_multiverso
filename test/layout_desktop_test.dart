@@ -140,4 +140,118 @@ void main() {
 
     expect(find.text('8 / 150'), findsOneWidget);
   });
+
+  // Efeitos com blocos diferentes no editor
+  const Map<String, (String, String)> efeitos = {
+    'Aflição': ('E001', 'EfeitoAflicao'),
+    'Dano': ('E013', 'EfeitoDano'),
+    'Enfraquecer': ('E016', 'EfeitoOfensivo'),
+    'Perícia Aumentada': ('PB04', 'EfeitoBonus'),
+    'Criar': ('E011', 'EfeitoOfensivo'),
+  };
+
+  Future<void> abrirPoderes(WidgetTester tester) async {
+    await tester.pumpWidget(FabricaHerois());
+    await assentar(tester);
+    await tester.tap(find.widgetWithText(ListTile, 'Poderes'));
+    await assentar(tester);
+  }
+
+  for (final Size tamanho in const [Size(1440, 900), Size(900, 700)]) {
+    testWidgets('editor de poderes cabe em ${tamanho.width.toInt()}px',
+        (tester) async {
+      await usarTela(tester, tamanho);
+      await tester.runAsync(() async {
+        for (final e in efeitos.entries) {
+          await personagem.poderes.novoPoder(e.key, e.value.$1, e.value.$2);
+        }
+      });
+      await abrirPoderes(tester);
+      expect(tester.takeException(), isNull);
+
+      for (final String nome in efeitos.keys) {
+        await tester.ensureVisible(find.text(nome));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(nome));
+        await assentar(tester);
+        expect(tester.takeException(), isNull, reason: nome);
+        expect(find.text('Edição do Poder'), findsOneWidget, reason: nome);
+        expect(find.text('Extras e falhas'), findsOneWidget, reason: nome);
+        await tester.tap(find.byIcon(Icons.arrow_back));
+        await assentar(tester);
+        expect(tester.takeException(), isNull, reason: nome);
+      }
+    });
+  }
+
+  testWidgets('sair do editor pelo menu guarda a edição', (tester) async {
+    await usarTela(tester, const Size(1440, 900));
+    await tester.runAsync(
+        () => personagem.poderes.novoPoder('Raio', 'E013', 'EfeitoDano'));
+    await abrirPoderes(tester);
+    await tester.tap(find.text('Raio'));
+    await assentar(tester);
+    await tester.enterText(find.byKey(const Key('graduacaoPoder')), '7');
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Defesas'));
+    await assentar(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Edição do Poder'), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Defesas'), findsOneWidget);
+    expect(personagem.poderes.poderesLista.single["graduacao"], 7);
+  });
+
+  testWidgets('sair pelo menu guarda também o poder dentro de um pacote',
+      (tester) async {
+    await usarTela(tester, const Size(1440, 900));
+    await tester.runAsync(
+        () => personagem.poderes.novoPoder('Raio', 'E013', 'EfeitoDano'));
+    final Map raio = personagem.poderes.poderesLista.removeLast();
+    personagem.poderes.poderesLista.add({
+      "nome": "Armadura",
+      "efeito": "Removível",
+      "tipo": "R",
+      "removivel": 1,
+      "class": "PacotesEfeitos",
+      "idCriacao": "A1",
+      "efeitos": [raio],
+    });
+    await abrirPoderes(tester);
+    await tester.tap(find.text('Removível: Armadura'));
+    await assentar(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Raio'));
+    await assentar(tester);
+    await tester.enterText(find.byKey(const Key('graduacaoPoder')), '7');
+    await tester.pump();
+
+    // Clicar na própria seção volta para a lista
+    await tester.tap(find.widgetWithText(ListTile, 'Poderes'));
+    await assentar(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Removível: Armadura'), findsOneWidget);
+    final Map pacote = personagem.poderes.poderesLista.single;
+    expect(pacote["efeitos"].single["graduacao"], 7);
+  });
+
+  testWidgets('Resistido aceita texto em efeito ofensivo que não é Aflição',
+      (tester) async {
+    await usarTela(tester, const Size(1440, 900));
+    await tester.runAsync(() =>
+        personagem.poderes.novoPoder('Dreno', 'E016', 'EfeitoOfensivo'));
+    await abrirPoderes(tester);
+    await tester.tap(find.text('Dreno'));
+    await assentar(tester);
+    await tester.enterText(
+        find.byWidgetPredicate((w) =>
+            w is TextField && w.decoration?.hintText == 'Resistido'),
+        'Fortitude');
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await assentar(tester);
+    expect(personagem.poderes.poderesLista.single["resistido"][0], 'Fortitude');
+  });
 }
