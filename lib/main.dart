@@ -2,6 +2,8 @@ import 'package:fabrica_do_multiverso/screens/pericias/ScreenPericias.dart';
 import 'package:fabrica_do_multiverso/screens/vantagens/ScreenVantagens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:async';
+import 'dart:convert';
 
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,7 @@ import 'package:fabrica_do_multiverso/screens/progressao/ScreenProgressao.dart';
 // Compnentes
 import 'package:fabrica_do_multiverso/screens/components/logErros.dart';
 import 'package:fabrica_do_multiverso/screens/components/save_option_component.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -268,9 +271,459 @@ class _ScreenInicialState extends State<ScreenInicial> {
     );
   }
 
+  Future<void> _escolherImagem() async {
+    try {
+      FilePickerResult respostaPath = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+        dialogTitle: "Imagem de Herói",
+        initialDirectory: "",
+        lockParentWindow: false,
+      ) as FilePickerResult;
+
+      final Uint8List imgUploaded;
+      if (kIsWeb) {
+        imgUploaded = respostaPath.files.first.bytes!;
+      } else {
+        String pathFile = respostaPath.files.first.path as String;
+        imgUploaded = File(pathFile).readAsBytesSync();
+      }
+
+      setState(() {
+        fileImg = imgUploaded;
+      });
+      _salvarLocal();
+    } catch (e) {
+      // typeError
+      print(e.toString());
+    }
+  }
+
+  Future<void> _upload() async {
+    Download upload = Download();
+    var ficha = await upload.uploadFicha(escolherPersonagem: _escolherPersonagem);
+    // Upload cancelado ou inválido: mantém ficha e imagem atuais
+    if (ficha.isNotEmpty) {
+      personagem = Ficha();
+      await personagem.init();
+      await personagem.reInit(ficha);
+      if (upload.importadoPoderSupremo) PoderSupremo.finalizar();
+      _mostrarFicha(upload.img);
+      await _salvarLocal();
+      // A seção aberta no painel foi montada com a ficha anterior
+      if (_secao != 0) setState(() => _secao = 0);
+    }
+    if (!mounted) return;
+    if (upload.erro.isNotEmpty) {
+      _mostrarMensagens('Não foi possível importar', [upload.erro]);
+    } else if (upload.avisos.isNotEmpty) {
+      _mostrarMensagens('Ficha importada do Poder Supremo', upload.avisos);
+    }
+  }
+
+  void _mostrarAvisos() {
+    showDialog(
+      context: context,
+      builder: (context) => LogPopupError(erros: logError),
+    );
+  }
+
+  //# Layout de computador
+  // Menu lateral fixo à esquerda; a seção escolhida abre no painel à direita,
+  // com navegação própria (o editor de poderes abre dentro do painel).
+
+  // Seções do menu (mesmos ícones do menu do celular)
+  static final List<(String, IconData, Widget Function())> _secoes = [
+    ('Habilidades', BootstrapIcons.yin_yang, () => const ScreenHabilidades()),
+    ('Defesas', Icons.shield, () => const ScreenDefesas()),
+    ('Ofensiva', Symbols.swords, () => const ScreenOfensiva()),
+    ('Poderes', BootstrapIcons.battery_charging, () => const ScreenPoderes()),
+    ('Vantagens', Icons.paid, () => const ScreenVantagens()),
+    ('Perícias', BootstrapIcons.tools, () => const ScreenPericias()),
+    ('Complicações', Icons.personal_injury, () => const ScreenComplicacoes()),
+    ('Progressão', Icons.trending_up, () => const ScreenProgressao()),
+  ];
+
+  int _secao = 0; // 0 = Visão geral; i = _secoes[i - 1]
+  Timer? _autoSalvar;
+  String _ultimoJson = '';
+
+  @override
+  void dispose() {
+    _autoSalvar?.cancel();
+    txtControlName.dispose();
+    txtNP.dispose();
+    super.dispose();
+  }
+
+  // No computador a seção fica aberta sem "voltar" para a tela inicial, que
+  // é quando o celular salva. Aqui a ficha é conferida a cada poucos segundos:
+  // se mudou, salva e atualiza o resumo do menu.
+  void _iniciarAutoSalvar() {
+    _autoSalvar ??= Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!mounted || !ehDesktop(context)) return;
+      String atual;
+      try {
+        atual = json.encode(personagem.returnObjJson());
+      } catch (_) {
+        return;
+      }
+      if (atual == _ultimoJson) return;
+      _ultimoJson = atual;
+      setState(() {});
+      _salvarLocal();
+    });
+  }
+
+  void _irPara(int secao) {
+    if (secao == _secao) return;
+    setState(() => _secao = secao);
+    _salvarLocal();
+  }
+
+  Widget _layoutDesktop() {
+    _iniciarAutoSalvar();
+    return Scaffold(
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _menuLateral(),
+          const VerticalDivider(width: 1, thickness: 1),
+          Expanded(
+            child: PainelDesktop(
+              child: ClipRect(
+                child: _secao == 0
+                    ? _visaoGeralDesktop()
+                    : Navigator(
+                        // Seção nova a cada troca, como no celular
+                        key: ValueKey(_secao),
+                        onGenerateRoute: (_) => MaterialPageRoute(
+                          builder: (_) => _secoes[_secao - 1].$3(),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemMenu({
+    required IconData icone,
+    required String titulo,
+    required VoidCallback onTap,
+    bool selecionado = false,
+    Widget? trailing,
+  }) {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: ListTile(
+        dense: true,
+        visualDensity: VisualDensity.compact,
+        selected: selecionado,
+        selectedColor: cores.primary,
+        selectedTileColor: cores.primary.withValues(alpha: 0.14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        leading: Icon(icone, size: 22),
+        title: Text(
+          titulo,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: selecionado ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+        trailing: trailing,
+        onTap: onTap,
+      ),
+    );
+  }
+
+  Widget _cabecalhoMenu() {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    final Map<String, int> r = personagem.resumoPontos();
+    final bool estourou = r["restante"]! < 0;
+    final int disponivel = r["disponivel"]!;
+    final String nome = personagem.nomePersonagem.trim();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: cores.primary.withValues(alpha: 0.2),
+                foregroundImage:
+                    fileImg.isNotEmpty ? MemoryImage(fileImg) : null,
+                child: Icon(BootstrapIcons.person_fill, color: cores.primary),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nome.isEmpty ? 'Personagem sem nome' : nome,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700),
+                    ),
+                    Text('NP ${personagem.npAtual}',
+                        style: TextStyle(color: cores.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Flexible(
+                child: Text('Pontos de poder', overflow: TextOverflow.ellipsis),
+              ),
+              Text(
+                '${r["total"]} / $disponivel',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: estourou ? cores.error : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              minHeight: 6,
+              value: disponivel <= 0
+                  ? 0
+                  : (r["total"]! / disponivel).clamp(0.0, 1.0),
+              color: estourou ? cores.error : cores.primary,
+              backgroundColor: cores.onSurface.withValues(alpha: 0.1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _menuLateral() {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    return Material(
+      color: cores.surfaceContainerLow,
+      child: SizedBox(
+        width: 272,
+        child: Column(
+          children: [
+            _cabecalhoMenu(),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                children: [
+                  _itemMenu(
+                    icone: BootstrapIcons.person_vcard,
+                    titulo: 'Visão geral',
+                    selecionado: _secao == 0,
+                    onTap: () => _irPara(0),
+                  ),
+                  for (int i = 0; i < _secoes.length; i++)
+                    _itemMenu(
+                      icone: _secoes[i].$2,
+                      titulo: _secoes[i].$1,
+                      selecionado: _secao == i + 1,
+                      onTap: () => _irPara(i + 1),
+                    ),
+                  const Divider(height: 16),
+                  _itemMenu(
+                    icone: BootstrapIcons.exclamation_triangle_fill,
+                    titulo: 'Avisos',
+                    onTap: _mostrarAvisos,
+                    trailing: logError.isEmpty
+                        ? null
+                        : Badge(
+                            label: Text('${logError.length}'),
+                            backgroundColor: cores.error,
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Column(
+                children: [
+                  _itemMenu(
+                    icone: BootstrapIcons.floppy2_fill,
+                    titulo: 'Salvar / exportar',
+                    onTap: () => showDialog(
+                        context: context,
+                        builder: (context) => SavePopUp(fileImg: fileImg)),
+                  ),
+                  _itemMenu(
+                    icone: BootstrapIcons.file_arrow_up_fill,
+                    titulo: 'Upload',
+                    onTap: _upload,
+                  ),
+                  _itemMenu(
+                    icone: BootstrapIcons.arrow_clockwise,
+                    titulo: 'Nova ficha',
+                    onTap: () async {
+                      await _novaFicha();
+                      if (mounted && _secao != 0) setState(() => _secao = 0);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _imagemDesktop() {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: AspectRatio(
+        aspectRatio: 3 / 4,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            InkWell(
+              onTap: _escolherImagem,
+              child: fileImg.isNotEmpty
+                  ? Image.memory(fileImg, fit: BoxFit.cover)
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(BootstrapIcons.image,
+                            size: 56, color: cores.onSurfaceVariant),
+                        const SizedBox(height: 12),
+                        Text('Clique para escolher a imagem do herói',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: cores.onSurfaceVariant)),
+                      ],
+                    ),
+            ),
+            if (fileImg.isNotEmpty)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    iconSize: 20,
+                    padding: const EdgeInsets.all(4),
+                    constraints: const BoxConstraints(),
+                    tooltip: 'Remover imagem',
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () {
+                      setState(() => fileImg = Uint8List(0));
+                      _salvarLocal();
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _visaoGeralDesktop() {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Visão Geral do Personagem')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: LarguraMaxima(
+          maxima: 1000,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 300, child: _imagemDesktop()),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: TextField(
+                                controller: txtControlName,
+                                decoration: const InputDecoration(
+                                    labelText: "Nome do Personagem"),
+                                onChanged: (value) {
+                                  setState(
+                                      () => personagem.nomePersonagem = value);
+                                  _salvarLocal();
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: TextField(
+                                controller: txtNP,
+                                decoration: const InputDecoration(
+                                    labelText: "Nível de Poder inicial"),
+                                keyboardType: TextInputType.number,
+                                inputFormatters: <TextInputFormatter>[
+                                  FilteringTextInputFormatter.digitsOnly
+                                ],
+                                onChanged: (value) {
+                                  if (int.tryParse(value) != null) {
+                                    setState(() =>
+                                        personagem.np = int.parse(value));
+                                    _salvarLocal();
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _resumoPontos(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Salvar / exportar ficha',
+        child: const Icon(BootstrapIcons.floppy2_fill),
+        onPressed: () => showDialog(
+            context: context,
+            builder: (context) => SavePopUp(fileImg: fileImg)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     logError = validador.validacaoGeral();
+
+    // Computador: menu fixo + painel. Celular: layout original abaixo.
+    if (ehDesktop(context)) return _layoutDesktop();
 
     return Scaffold(
       appBar: AppBar(
@@ -358,13 +811,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                           leading: const Icon(
                               BootstrapIcons.exclamation_triangle_fill),
                           title: Text('Avisos ${logError.length}'),
-                          onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) =>
-                                  LogPopupError(erros: logError),
-                            );
-                          },
+                          onTap: _mostrarAvisos,
                         ),
                       ],
                     ),
@@ -375,30 +822,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                           leading:
                               const Icon(BootstrapIcons.file_arrow_up_fill),
                           title: const Text('Upload'),
-                          onTap: () async {
-                            Download upload = Download();
-                            var ficha = await upload.uploadFicha(
-                                escolherPersonagem: _escolherPersonagem);
-                            // Upload cancelado ou inválido: mantém ficha e imagem atuais
-                            if (ficha.isNotEmpty) {
-                              personagem = Ficha();
-                              await personagem.init();
-                              await personagem.reInit(ficha);
-                              if (upload.importadoPoderSupremo)
-                                PoderSupremo.finalizar();
-                              _mostrarFicha(upload.img);
-                              await _salvarLocal();
-                            }
-                            if (!mounted) return;
-                            if (upload.erro.isNotEmpty) {
-                              _mostrarMensagens(
-                                  'Não foi possível importar', [upload.erro]);
-                            } else if (upload.avisos.isNotEmpty) {
-                              _mostrarMensagens(
-                                  'Ficha importada do Poder Supremo',
-                                  upload.avisos);
-                            }
-                          },
+                          onTap: _upload,
                         ),
                         ListTile(
                           leading: const Icon(BootstrapIcons.arrow_clockwise),
@@ -441,34 +865,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                           height: 300,
                         )
                       : const Icon(BootstrapIcons.image, size: 50),
-                  onPressed: () async {
-                    try {
-                      FilePickerResult respostaPath =
-                          await FilePicker.platform.pickFiles(
-                        type: FileType.image,
-                        allowMultiple: false,
-                        dialogTitle: "Imagem de Herói",
-                        initialDirectory: "",
-                        lockParentWindow: false,
-                      ) as FilePickerResult;
-
-                      final Uint8List imgUploaded;
-                      if (kIsWeb) {
-                        imgUploaded = respostaPath.files.first.bytes!;
-                      } else {
-                        String pathFile = respostaPath.files.first.path as String;
-                        imgUploaded = File(pathFile).readAsBytesSync();
-                      }
-
-                      setState(() {
-                        fileImg = imgUploaded;
-                      });
-                      _salvarLocal();
-                    } catch (e) {
-                      // typeError
-                      print(e.toString());
-                    }
-                  },
+                  onPressed: _escolherImagem,
                 ),
 
                 // Botão de remover imagem (só aparece se houver imagem)

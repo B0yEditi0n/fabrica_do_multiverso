@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/ofensiva/lib_ofensiva.dart';
@@ -19,10 +20,7 @@ class _ScreenOfensivaState extends State<ScreenOfensiva> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ofensiva'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: botaoVoltar(context),
       ),
       body: SafeArea(
         child: Center(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
 import 'package:flutter/services.dart'; 
@@ -67,12 +68,7 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
       appBar: AppBar(
         //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Vantagens'),
-        leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () async => {
-              // Fecha A Aplicação & passando alterações
-              Navigator.of(context).pop()
-            }),
+        leading: botaoVoltar(context),
       ),
 
       body: SafeArea(child: Column(

@@ -1,5 +1,6 @@
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:flutter/services.dart';
 
@@ -73,12 +74,7 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
         appBar: AppBar(
           //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
           title: const Text('Defesas'),
-          leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () async => {
-                    // Fecha A Aplicação & passando alterações
-                    Navigator.of(context).pop()
-                  }),
+          leading: botaoVoltar(context),
         ),
         body: SafeArea(child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
