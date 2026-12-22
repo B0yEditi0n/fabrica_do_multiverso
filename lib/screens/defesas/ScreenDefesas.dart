@@ -77,7 +77,7 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
     });
   }
 
-  Widget _cartaoDesktop(int index) {
+  Widget _cartao(int index) {
     Defesa defesa = Defesa();
     // Coloca uma exessão para Resistência
     if (listDefesa[index]["id"] == "D004") defesa = Resistencia();
@@ -111,6 +111,7 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
                     height: 48,
                     child: Center(
                       child: Text('Não é comprada diretamente',
+                          textAlign: TextAlign.center,
                           style: TextStyle(color: cores.onSurfaceVariant)),
                     ),
                   )
@@ -138,7 +139,8 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
     );
   }
 
-  Widget _layoutDesktop() {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Defesas'),
@@ -148,99 +150,12 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
       body: LarguraMaxima(
         maxima: 1100,
         child: GridView.builder(
-          padding: paddingDesktop,
-          gridDelegate: gradeDesktop(larguraItem: 300, alturaItem: 180),
+          padding: paddingLista(context),
+          gridDelegate: gradeCartoes(context, colunasCelular: 2, larguraItem: 300, alturaItem: 180),
           itemCount: listDefesa.length,
-          itemBuilder: (context, index) => _cartaoDesktop(index),
+          itemBuilder: (context, index) => _cartao(index),
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (ehDesktop(context)) return _layoutDesktop();
-
-    return Scaffold(
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: const Text('Defesas'),
-          leading: botaoVoltar(context),
-        ),
-        body: SafeArea(child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-          // Grid de Defesas
-          Expanded(
-            child: ListView.builder(
-              itemCount: listDefesa.length,
-              itemBuilder: (context, index) {
-                Defesa defesa = Defesa();
-                // Coloca uma exessão para Resistência
-                listDefesa[index]["id"] == "D004" ? defesa = Resistencia() : null;
-                defesa.init(listDefesa[index]);
-                
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(listDefesa[index]["nome"]),
-                          BotaoAjuda(modulo: 'defesas', id: listDefesa[index]["id"]),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        spacing: 10,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Evita que resistência tenha um input
-                          listDefesa[index]["id"] != "D004"
-                          ? SizedBox(
-                            width: 90, // campo largo o bastante para tocar
-                            child: 
-                              TextField(
-                              controller: listInputs[index],
-                              keyboardType: TextInputType.number,
-                              inputFormatters: <TextInputFormatter>[
-                                  FilteringTextInputFormatter.digitsOnly
-                              ],
-                              enabled: !listDefesa[index]["imune"],
-                              textAlign: TextAlign.center,
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                              ),
-                              onChanged: (value) => _alterarValor(index, value),
-                            ),
-                          ) : const SizedBox(),
-
-                          /*listDefesa[index]["id"] != "D004"
-                            ? const SizedBox(width: 10)
-                            : const SizedBox(),*/
-
-                          Text("Total: ${defesa.bonusTotal()}"),
-                        ],
-                      ),
-                      const SizedBox(height: 28),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: SizedBox(
-              child: Text('Total: ${custoTotal.toString()}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))
-            ),
-          )
-        ]
-      ))
     );
   }
 }

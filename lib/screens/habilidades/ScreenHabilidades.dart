@@ -68,7 +68,7 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
     super.dispose();
   }
 
-  // Campo de valor da habilidade (mesmo no celular e no computador)
+  // Campo de valor da habilidade
   Widget _campo(int index) {
     return TextField(
       controller: listInputs[index],
@@ -104,7 +104,7 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
     );
   }
 
-  Widget _cartaoDesktop(int index) {
+  Widget _cartao(int index) {
     bool ausente = personagem.habilidades.listHab[index]["ausente"] == true;
     return Card(
       child: Padding(
@@ -137,7 +137,8 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
     );
   }
 
-  Widget _layoutDesktop() {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Habilidades'),
@@ -147,82 +148,12 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
       body: LarguraMaxima(
         maxima: 1100,
         child: GridView.builder(
-          padding: paddingDesktop,
-          gridDelegate: gradeDesktop(larguraItem: 260, alturaItem: 170),
+          padding: paddingLista(context),
+          gridDelegate: gradeCartoes(context, colunasCelular: 2, larguraItem: 260, alturaItem: 170),
           itemCount: listHabilidade.length,
-          itemBuilder: (context, index) => _cartaoDesktop(index),
+          itemBuilder: (context, index) => _cartao(index),
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (ehDesktop(context)) return _layoutDesktop();
-
-    // Obtém a largura da tela
-    double screenWidth = MediaQuery.of(context).size.width; // print(screenWidth); // deixar guardado para futuros debug
-    // Define o número de colunas com base na largura da tela
-    int crossAxisCount = 2;
-
-    // 2 colunas para telas maiores, 1 para menores
-    crossAxisCount = screenWidth > 1000 ? 2 : 1;
-    
-
-    return Scaffold(
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: const Text('Habilidades'),
-          leading: botaoVoltar(context),
-        ),
-        body: SafeArea(child: Column(
-          children: [
-          // Grid de habilidades
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 16.0),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount, // Define o número de colunas
-                mainAxisSpacing: 2.8,
-                crossAxisSpacing: 16,
-                // Altura fixa: em celulares estreitos a proporção cortava o conteúdo
-                mainAxisExtent: 110,
-              ),
-              itemCount: listHabilidade.length,
-              itemBuilder: (context, index) {
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          listHabilidade[index]["nome"],
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        BotaoAjuda(modulo: 'habilidades', id: listHabilidade[index]["id"]),
-                      ],
-                    ),
-                    _campo(index),
-
-                    // Bonus total da habilidade
-                    personagem.habilidades.listHab[index]["ausente"]
-                    ? const Text("-")
-                    : Text("Valor total ${bonusTotal[index]}")
-                  ],
-                );
-              },
-            ),
-          ),
-          
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: SizedBox(
-              child: Text('Total: ${custoTotal.toString()}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))
-            ),
-          )
-        ]
-      ))
     );
   }
 }

@@ -288,7 +288,7 @@ class _powerEditState extends State<powerEdit> {
     _defineGraduacao(valor.clamp(_gradMin, _gradMax));
   }
 
-  //# Blocos do editor (usados pelos layouts de celular e de computador)
+  //# Blocos do editor
 
   Widget _campoNome() {
     return TextField(
@@ -779,7 +779,7 @@ class _powerEditState extends State<powerEdit> {
       title: Row(
         children: [
           // Identifica a opção comprada
-          TextButton(
+          Flexible(child: TextButton(
             child: Text('${caractAumentada[index]["nome"]} ${caractAumentada[index]["valor"]}'),
             onPressed: () async{
                 EfeitoBonus poderBonus = poder as EfeitoBonus;
@@ -803,7 +803,7 @@ class _powerEditState extends State<powerEdit> {
                   }
                 });
             },
-          ),
+          )),
         ]
       ),
 
@@ -913,8 +913,7 @@ class _powerEditState extends State<powerEdit> {
     );
   }
 
-  //# Layout de computador
-  // Os mesmos blocos do celular em cartões, em duas colunas quando cabem.
+  //# Montagem da tela: blocos em cartões, em duas colunas quando cabem
 
   Widget _cartao(String titulo, List<Widget> filhos) {
     return Card(
@@ -1025,7 +1024,7 @@ class _powerEditState extends State<powerEdit> {
     ];
   }
 
-  Widget _layoutDesktop() {
+  Widget _tela() {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Edição do Poder'),
@@ -1037,7 +1036,7 @@ class _powerEditState extends State<powerEdit> {
       ),
       body: LayoutBuilder(
         builder: (context, limites) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          padding: paddingLista(context),
           child: LarguraMaxima(
             maxima: limites.maxWidth >= 900 ? 1200 : 700,
             child: limites.maxWidth >= 900
@@ -1064,309 +1063,7 @@ class _powerEditState extends State<powerEdit> {
       onPopInvokedWithResult: (didPop, result) {
         if(!didPop){ Navigator.of(context).pop(poder.retornaObj()); }
       },
-      child: ehDesktop(context) ? _layoutDesktop() : Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: const Text('Edição do Poder'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-            onPressed: () async => {
-              // Salva Alterações
-              setState(() {
-                //personagem.poderes.poderesLista[widget.idPoder] = poder.retornaObj();
-              }),
-              
-              // Fecha A Aplicação
-              Navigator.of(context).pop(poder.retornaObj())
-            }
-        ), 
-      ),
-
-
-      body: SafeArea(child: SingleChildScrollView(
-        child: Padding(
-
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            
-            children: [
-              //******************************** */
-              //# Nome Efeito e Graduação         *
-              //******************************** */
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
-                  spacing: 10.0, // Espaço horizontal entre os itens
-                  runSpacing: 15.0, // Espaço vertical entre as linhas
-                  children: [
-
-                    //
-                    //# Nome do Poder
-                    //
-
-                    SizedBox(
-                      width: 400,
-                      child: _campoNome()
-                    ),
-                     
-                    _efeitoGraduacao(),
-                  ],
-                ),
-              ),
-              
-              const SizedBox(height: 30),
-              //****************************
-              //# Check Box Salvamento
-              //****************************
-              poder is EfeitoOfensivo && poder is! EfeitoDano ?
-              SizedBox(
-                child: Wrap(
-                  direction: Axis.horizontal,
-                  runSpacing: 15,
-                  spacing: 50,
-                  children: [
-                    // Expanded( child: 
-                    SizedBox( width: 400.0, child: 
-                      _campoResistido(),
-                    ),
-                    // Expanded( child: 
-                    SizedBox( width: 400.0, child: 
-                      _campoSuperado(),
-                    ),
-                  ],
-                ),
-              ) : const SizedBox(),
-
-              const SizedBox(height: 30),
-
-              //****************************
-              //# Ação, Alcance e Duração
-              //****************************
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
-                  spacing: 8.0, // Espaço horizontal entre os itens
-                  runSpacing: 5.0, // Espaço vertical entre as linhas
-                  direction: Axis.horizontal,
-                  children: [
-                  // *****************
-                  //      Ação
-                  // *****************
-                  Wrap(children: [
-                    _controleAcao(),
-                    // Caso seja reação Especificar
-                    (objPoder["acao"] == 4) 
-                    ?SizedBox(width: 300, child: 
-                    _campoReacao())
-                    : const SizedBox()
-                  ]),
-                  
-                  // *****************
-                  //     Alcance
-                  // *****************
-                
-                  _controleAlcance(),
-                  
-                  // *****************
-                  //     Duração
-                  // *****************
-                  _controleDuracao()],
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              //***************************************************
-              //# Widgets Ofensivos CD, Acerto
-              //***************************************************
-
-              poder is EfeitoOfensivo ? 
-              _valoresOfensivos() : const SizedBox(),
-
-              // Checa se o efeito exige descrição
-              descricao ? 
-                Column(
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    //inputTextDesc
-                    _campoDescricao(),
-                  ],
-                )
-              : const SizedBox(),
-
-              const SizedBox(height: 30),
-
-              //***************************************************
-              //# Campos de Condições pra Aflições
-              //***************************************************
-
-              poder is EfeitoAflicao ? Wrap(
-                alignment: WrapAlignment.spaceEvenly,
-                direction: Axis.horizontal,
-                spacing: 10.0, // Espaço horizontal entre os itens
-                runSpacing: 15.0, // Espaço vertical entre as linhas                  
-                children: [
-                  SizedBox(
-                    width: 200,
-                    child: _campoPrimeiraCondicao(),
-                  ),
-              
-                  SizedBox(
-                    width: 200,
-                    child: _campoSegundaCondicao(),
-                  ),
-              
-                  SizedBox(
-                    width: 200,
-                    child: _campoTerceiraCondicao(),
-                  )
-                ],
-              ) : const SizedBox(),
-
-              const SizedBox(height: 30),
-
-              //***************************************************
-              //# Campos de Compra (Especifico pra alguns efeitos)
-              //***************************************************
-              
-              poder is EfeitoEscolha ? Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.primary),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.20,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: compra.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return _itemCompra(index);
-                        },
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: _botaoAddCompra(),
-                    ),
-                  ],
-                ),
-              ) : const SizedBox(),
-
-              //# Caracteristica Aumentada ou Habilidade Aumentada
-              poder is EfeitoBonus && poder is! EfeitoCrescimento ? Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.primary),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.35,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: caractAumentada.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return _itemBonus(index);
-                        },
-                      ),
-                    ),
-                    poder is! EfeitoCrescimento ? 
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: _botaoAddBonus(),
-                    ) : const SizedBox(),
-                  ],
-                ),
-              ) : const SizedBox(),
-
-              const SizedBox(height: 30),
-
-              //********************************
-              //# Campos de Extra e Falha
-              //********************************
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.primary),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.40, // 40% da altura da tela,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: modificadores.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return _itemModificador(index);
-                        },
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: _botaoAddModificador(),
-                    ),
-                  ],
-                ),
-              ),
-
-              //********************************
-              //# Limitação de Grau (Aflição)
-              //********************************
-              if(poder is EfeitoAflicao) ...[
-                // Uma linha só em telas largas; quebra em lista no celular
-                Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
-                  spacing: 10.0,
-                  children: [
-                    _checkLimiteGrau(EfeitoAflicao.semTerceira,
-                      'Remover 3ª condição', 'Grau Limitado (-1 por graduação)'),
-                    _checkLimiteGrau(EfeitoAflicao.semSegundaTerceira,
-                      'Remover 2ª e 3ª condição', 'Grau Limitado 2 (-2 por graduação)'),
-                    _checkLimiteGrau(EfeitoAflicao.apenasTerceira,
-                      'Remover 1ª e 2ª condição', 'Limitado a Terceiro Grau (-1 por graduação)'),
-                  ],
-                )
-              ],
-
-              if(poder is EfeitoDano) ...[
-                // Uma linha só em telas largas; quebra em lista no celular
-                Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
-                  spacing: 10.0,
-                  children: [
-                    _alterarSalvamentoDano('Resistência'),
-                    _alterarSalvamentoDano('Vontade'),
-                    _alterarSalvamentoDano('Fortitude'),
-
-                  ],
-                )
-              ],
-
-
-              const SizedBox(height: 30),
-
-              //# Pontos Gastos */
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${objPoder["custo"]} pontos de poder',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)
-                  )
-                ],
-              )
-
-            ],
-          ),
-        ),
-      )),
-      ),
+      child: _tela(),
     );
   }
 }

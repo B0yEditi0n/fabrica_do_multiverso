@@ -419,7 +419,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
             child: PainelDesktop(
               child: ClipRect(
                 child: _secao == 0
-                    ? _visaoGeralDesktop()
+                    ? _visaoGeral()
                     : Navigator(
                         key: _navPainel,
                         onGenerateRoute: (_) => MaterialPageRoute(
@@ -538,6 +538,67 @@ class _ScreenInicialState extends State<ScreenInicial> {
     );
   }
 
+  static const EdgeInsets _margemMenu =
+      EdgeInsets.symmetric(horizontal: 12, vertical: 8);
+
+  // Itens do menu. Na gaveta (celular) as seções abrem por cima da tela.
+  List<Widget> _itensMenu({bool gaveta = false}) {
+    return [
+      _itemMenu(
+        icone: BootstrapIcons.person_vcard,
+        titulo: 'Visão geral',
+        selecionado: gaveta || _secao == 0,
+        onTap: () => gaveta ? Navigator.pop(context) : _irPara(0),
+      ),
+      for (int i = 1; i <= _secoes.length; i++)
+        _itemMenu(
+          icone: _secoes[i - 1].$2,
+          titulo: _secoes[i - 1].$1,
+          selecionado: !gaveta && _secao == i,
+          onTap: () => gaveta ? _abrirSecao(i) : _irPara(i),
+        ),
+      const Divider(height: 16),
+      _itemMenu(
+        icone: BootstrapIcons.exclamation_triangle_fill,
+        titulo: 'Avisos',
+        onTap: _mostrarAvisos,
+        trailing: logError.isEmpty
+            ? null
+            : Badge(
+                label: Text('${logError.length}'),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+      ),
+    ];
+  }
+
+  List<Widget> _acoesMenu({bool gaveta = false}) {
+    return [
+      _itemMenu(
+        icone: BootstrapIcons.floppy2_fill,
+        titulo: 'Salvar / exportar',
+        onTap: () {
+          if (gaveta) Navigator.pop(context);
+          _salvarExportar();
+        },
+      ),
+      _itemMenu(
+        icone: BootstrapIcons.file_arrow_up_fill,
+        titulo: 'Upload',
+        onTap: _upload,
+      ),
+      _itemMenu(
+        icone: BootstrapIcons.arrow_clockwise,
+        titulo: 'Nova ficha',
+        onTap: () async {
+          if (gaveta) Navigator.pop(context);
+          await _novaFicha();
+          if (mounted && _secao != 0) setState(() => _secao = 0);
+        },
+      ),
+    ];
+  }
+
   Widget _menuLateral() {
     final ColorScheme cores = Theme.of(context).colorScheme;
     return Material(
@@ -550,60 +611,15 @@ class _ScreenInicialState extends State<ScreenInicial> {
             const Divider(height: 1),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                children: [
-                  _itemMenu(
-                    icone: BootstrapIcons.person_vcard,
-                    titulo: 'Visão geral',
-                    selecionado: _secao == 0,
-                    onTap: () => _irPara(0),
-                  ),
-                  for (int i = 0; i < _secoes.length; i++)
-                    _itemMenu(
-                      icone: _secoes[i].$2,
-                      titulo: _secoes[i].$1,
-                      selecionado: _secao == i + 1,
-                      onTap: () => _irPara(i + 1),
-                    ),
-                  const Divider(height: 16),
-                  _itemMenu(
-                    icone: BootstrapIcons.exclamation_triangle_fill,
-                    titulo: 'Avisos',
-                    onTap: _mostrarAvisos,
-                    trailing: logError.isEmpty
-                        ? null
-                        : Badge(
-                            label: Text('${logError.length}'),
-                            backgroundColor: cores.error,
-                          ),
-                  ),
-                ],
+                padding: _margemMenu,
+                children: _itensMenu(),
               ),
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: _margemMenu,
               child: Column(
-                children: [
-                  _itemMenu(
-                    icone: BootstrapIcons.floppy2_fill,
-                    titulo: 'Salvar / exportar',
-                    onTap: _salvarExportar,
-                  ),
-                  _itemMenu(
-                    icone: BootstrapIcons.file_arrow_up_fill,
-                    titulo: 'Upload',
-                    onTap: _upload,
-                  ),
-                  _itemMenu(
-                    icone: BootstrapIcons.arrow_clockwise,
-                    titulo: 'Nova ficha',
-                    onTap: () async {
-                      await _novaFicha();
-                      if (mounted && _secao != 0) setState(() => _secao = 0);
-                    },
-                  ),
-                ],
+                children: _acoesMenu(),
               ),
             ),
           ],
@@ -612,7 +628,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
     );
   }
 
-  Widget _imagemDesktop() {
+  Widget _imagemHeroi() {
     final ColorScheme cores = Theme.of(context).colorScheme;
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -631,7 +647,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
                         Icon(BootstrapIcons.image,
                             size: 56, color: cores.onSurfaceVariant),
                         const SizedBox(height: 12),
-                        Text('Clique para escolher a imagem do herói',
+                        Text('Escolher a imagem do herói',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: cores.onSurfaceVariant)),
                       ],
@@ -665,70 +681,123 @@ class _ScreenInicialState extends State<ScreenInicial> {
     );
   }
 
-  Widget _visaoGeralDesktop() {
+  // Celular: menu com o mesmo visual do computador, dentro de uma gaveta.
+  // Em telas baixas o menu inteiro rola em vez de estourar.
+  Widget _gaveta() {
+    return Drawer(
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, limites) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: limites.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(children: [
+                    _cabecalhoMenu(),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: _margemMenu,
+                      child: Column(children: _itensMenu(gaveta: true)),
+                    ),
+                  ]),
+                  Column(children: [
+                    const Divider(height: 1),
+                    Padding(
+                      padding: _margemMenu,
+                      child: Column(children: _acoesMenu(gaveta: true)),
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Celular: a seção abre por cima; ao voltar, a ficha é conferida e salva
+  void _abrirSecao(int secao) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => _secoes[secao - 1].$3()),
+    ).then((_) => _validaFicha());
+  }
+
+  Widget _visaoGeral({Widget? gaveta}) {
+    final bool celular = ehCelular(context);
+    final Widget campoNome = TextField(
+      controller: txtControlName,
+      decoration: const InputDecoration(labelText: "Nome do Personagem"),
+      onChanged: (value) {
+        setState(() => personagem.nomePersonagem = value);
+        _salvarLocal();
+      },
+    );
+    final Widget campoNp = TextField(
+      controller: txtNP,
+      decoration: const InputDecoration(labelText: "Nível de Poder inicial"),
+      keyboardType: TextInputType.number,
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.digitsOnly
+      ],
+      onChanged: (value) {
+        if (int.tryParse(value) != null) {
+          // Recalcula pontos disponíveis e validação
+          setState(() => personagem.np = int.parse(value));
+          _salvarLocal();
+        }
+      },
+    );
+    final Widget dados = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: celular
+                ? Column(children: [
+                    campoNome,
+                    const SizedBox(height: 16),
+                    campoNp,
+                  ])
+                : Row(children: [
+                    Expanded(flex: 3, child: campoNome),
+                    const SizedBox(width: 16),
+                    Expanded(flex: 2, child: campoNp),
+                  ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _resumoPontos(),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(title: const Text('Visão Geral do Personagem')),
+      drawer: gaveta,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: paddingLista(context),
         child: LarguraMaxima(
           maxima: 1000,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 300, child: _imagemDesktop()),
-              const SizedBox(width: 24),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: celular
+              ? Column(children: [
+                  SizedBox(width: 200, child: _imagemHeroi()),
+                  const SizedBox(height: 12),
+                  dados,
+                ])
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: TextField(
-                                controller: txtControlName,
-                                decoration: const InputDecoration(
-                                    labelText: "Nome do Personagem"),
-                                onChanged: (value) {
-                                  setState(
-                                      () => personagem.nomePersonagem = value);
-                                  _salvarLocal();
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: TextField(
-                                controller: txtNP,
-                                decoration: const InputDecoration(
-                                    labelText: "Nível de Poder inicial"),
-                                keyboardType: TextInputType.number,
-                                inputFormatters: <TextInputFormatter>[
-                                  FilteringTextInputFormatter.digitsOnly
-                                ],
-                                onChanged: (value) {
-                                  if (int.tryParse(value) != null) {
-                                    setState(() =>
-                                        personagem.np = int.parse(value));
-                                    _salvarLocal();
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _resumoPontos(),
+                    SizedBox(
+                        width: ehDesktop(context) ? 300 : 220,
+                        child: _imagemHeroi()),
+                    const SizedBox(width: 24),
+                    Expanded(child: dados),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
@@ -745,284 +814,9 @@ class _ScreenInicialState extends State<ScreenInicial> {
   Widget build(BuildContext context) {
     logError = validador.validacaoGeral();
 
-    // Computador: menu fixo + painel. Celular: layout original abaixo.
+    // Computador: menu fixo + painel. Celular: o mesmo menu numa gaveta.
     if (ehDesktop(context)) return _layoutDesktop();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Visão Geral do Pesonagem'),
-      ),
-      drawer: Drawer(
-        // Navegação presa no topo e Upload/Nova ficha presos embaixo;
-        // em telas baixas o menu inteiro rola em vez de estourar.
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        const SizedBox(height: 25),
-                        ListTile(
-                          leading: const Icon(BootstrapIcons.yin_yang),
-                          title: const Text('Habilidades'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/habilidades')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.shield),
-                          title: const Text('Defesas'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/defesas')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(Symbols.swords),
-                          title: const Text('Ofensiva'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/ofensiva')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(BootstrapIcons.battery_charging),
-                          title: const Text('Poderes'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/poderes')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.paid),
-                          title: const Text('Vantagens'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/vantagens')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(BootstrapIcons.tools),
-                          title: const Text('Perícias'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/pericias')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.personal_injury),
-                          title: const Text('Complicações'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/complicacoes')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.trending_up),
-                          title: const Text('Progressão'),
-                          onTap: () {
-                            Navigator.pushNamed(context, '/progressao')
-                                .then((value) => _validaFicha());
-                          },
-                        ),
-                        ListTile(
-                          leading: const Icon(
-                              BootstrapIcons.exclamation_triangle_fill),
-                          title: Text('Avisos ${logError.length}'),
-                          onTap: _mostrarAvisos,
-                        ),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        const Divider(),
-                        ListTile(
-                          leading:
-                              const Icon(BootstrapIcons.file_arrow_up_fill),
-                          title: const Text('Upload'),
-                          onTap: _upload,
-                        ),
-                        ListTile(
-                          leading: const Icon(BootstrapIcons.arrow_clockwise),
-                          title: const Text('Nova ficha'),
-                          onTap: () {
-                            Navigator.pop(context);
-                            _novaFicha();
-                          },
-                        ),
-                        const Divider(),
-                        const SizedBox(height: 25)
-                      ],
-                    )
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            //; descomentar quando for colcoar titulo
-            // const Text(
-            //   'Fabrica de Heróis',
-            //   style: TextStyle(
-            //     fontFamily: 'Impact',
-            //     fontSize: 20,
-            //   ),
-            // ),
-
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                IconButton(
-                  icon: fileImg.isNotEmpty
-                      ? Image.memory(
-                          fileImg,
-                          height: 300,
-                        )
-                      : const Icon(BootstrapIcons.image, size: 50),
-                  onPressed: _escolherImagem,
-                ),
-
-                // Botão de remover imagem (só aparece se houver imagem)
-                if (fileImg.isNotEmpty)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.black54,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        iconSize: 20,
-                        padding: const EdgeInsets.all(4),
-                        constraints: const BoxConstraints(),
-                        tooltip: 'Remover imagem',
-                        icon: const Icon(Icons.close, color: Colors.white),
-                        onPressed: () {
-                          setState(() {
-                            fileImg = Uint8List(0);
-                          });
-                          _salvarLocal();
-                        },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-
-            // IconButton(
-            //   icon: fileImg.isNotEmpty
-            //       ? Image.memory(
-            //           fileImg,
-            //           height: 300,
-            //         )
-            //       : const Icon(BootstrapIcons.image, size: 50),
-            //   onPressed: () async {
-            //     try {
-            //       FilePickerResult respostaPath =
-            //           await FilePicker.platform.pickFiles(
-            //         type: FileType.image,
-            //         allowMultiple: false,
-            //         dialogTitle: "Imagem de Herói",
-            //         initialDirectory: "",
-            //         lockParentWindow: false,
-            //       ) as FilePickerResult;
-
-            //       final Uint8List imgUploaded;
-            //       if (kIsWeb) {
-            //         imgUploaded = respostaPath.files.first.bytes!;
-            //       } else {
-            //         String pathFile = respostaPath.files.first.path as String;
-            //         imgUploaded = File(pathFile).readAsBytesSync();
-            //       }
-
-            //       setState(() {
-            //         fileImg = imgUploaded;
-            //       });
-            //       _salvarLocal();
-            //     } catch (e) {
-            //       // typeError
-            //       print(e.toString());
-            //     }
-            //   },
-            // ),
-
-            const SizedBox(height: 50),
-
-            Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    children: [
-                      //? Nome
-                      SizedBox(
-                        width: (MediaQuery.of(context).size.width * 0.6),
-                        child: TextField(
-                          controller: txtControlName,
-                          decoration: const InputDecoration(
-                              hintText: "Nome do Personagem"),
-                          onChanged: (value) {
-                            personagem.nomePersonagem = value;
-                            _salvarLocal();
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      //? NP
-                      SizedBox(
-                        width: (MediaQuery.of(context).size.width * 0.3),
-                        child: TextField(
-                          controller: txtNP,
-                          decoration:
-                              const InputDecoration(hintText: "Nível de Poder inicial"),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          onChanged: (value) {
-                            if (int.tryParse(value) != null) {
-                              // Recalcula pontos disponíveis e validação
-                              setState(() => personagem.np = int.parse(value));
-                              _salvarLocal();
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ]),
-
-            const SizedBox(height: 20),
-            Container(
-              constraints: const BoxConstraints(maxWidth: 400),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _resumoPontos(),
-            ),
-            const SizedBox(height: 80),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Salvar / exportar ficha',
-        child: const Icon(BootstrapIcons.floppy2_fill),
-        onPressed: () async {
-          showDialog(
-              context: context,
-              builder: (context) => SavePopUp(fileImg: fileImg));
-        },
-      ),
-    );
+    return _visaoGeral(gaveta: _gaveta());
   }
 }

@@ -189,16 +189,13 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
 
   Widget _botaoAdicionar() {
     return botaoAdicionar(
-      context,
       tooltip: 'Adicionar Poder',
       rotulo: 'Adicionar poder',
       onPressed: _adicionar,
     );
   }
 
-  //# Layout de computador
-
-  Widget _cartaoDesktop(int index) {
+  Widget _cartao(int index) {
     final Map p = poderes[index];
     final bool ePacote = ["EfeitosAlternativos", "PacotesEfeitos"].contains(p["class"]);
     final String pontos = "${CustoPoderes.custoBruto(p)} pontos";
@@ -244,13 +241,15 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
 
   // Falha Removível: só em pacotes simples que não são equipamento
   bool _podeSerRemovivel() =>
-    pacote.getType() == "R" && !CustoPoderes.eEquipamento(pacote.retornaObj());
+    pacote.getType() == "R" && !_eEquipamento();
 
-  String _textoTotal() => CustoPoderes.eEquipamento(pacote.retornaObj())
-    ? 'Total: ${CustoPoderes.custoBruto(pacote.retornaObj())} pontos de equipamento'
-    : 'Total: ${pacote.custearAlteracoes()} pontos';
+  bool _eEquipamento() => CustoPoderes.eEquipamento(pacote.retornaObj());
 
-  Widget _layoutDesktop() {
+  String _textoTotal() => _eEquipamento()
+    ? 'Total: ${CustoPoderes.custoBruto(pacote.retornaObj())}'
+    : 'Total: ${pacote.custearAlteracoes()}';
+
+  Widget _tela() {
     return Scaffold(
       appBar: AppBar(
         title: Text(objPacote["nome"] != ""
@@ -265,7 +264,7 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
       body: LarguraMaxima(
         maxima: 1200,
         child: SingleChildScrollView(
-          padding: paddingDesktop,
+          padding: paddingLista(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -273,12 +272,25 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
                 margin: const EdgeInsets.only(bottom: 16),
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Row(
+                  // Lado a lado em telas largas, um embaixo do outro no celular
+                  child: Flex(
+                    direction: ehCelular(context) ? Axis.vertical : Axis.horizontal,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(child: _campoNome()),
+                      Flexible(
+                        fit: ehCelular(context) ? FlexFit.loose : FlexFit.tight,
+                        child: _campoNome(),
+                      ),
                       if (_podeSerRemovivel()) ...[
-                        const SizedBox(width: 24),
-                        Expanded(child: _seletorRemovivel()),
+                        const SizedBox(width: 24, height: 12),
+                        Flexible(
+                          fit: ehCelular(context) ? FlexFit.loose : FlexFit.tight,
+                          child: _seletorRemovivel(),
+                        ),
+                      ],
+                      if (_eEquipamento()) ...[
+                        const SizedBox(width: 24, height: 12),
+                        const Text('Custa pontos de equipamento'),
                       ],
                     ],
                   ),
@@ -290,7 +302,7 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
                   child: Text('Nenhum poder neste pacote.', textAlign: TextAlign.center),
                 ),
               GradePoderes(cartoes: [
-                for (int i = 0; i < poderes.length; i++) _cartaoDesktop(i),
+                for (int i = 0; i < poderes.length; i++) _cartao(i),
               ]),
             ],
           ),
@@ -309,97 +321,7 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
       onPopInvokedWithResult: (didPop, result) {
         if(!didPop){ Navigator.of(context).pop(pacote.retornaObj()); }
       },
-      child: ehDesktop(context) ? _layoutDesktop() : Scaffold(
-        bottomNavigationBar: SafeArea(child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Text(
-            _textoTotal(),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-          ),
-        )),
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,          
-          title: objPacote["nome"] != "" 
-          ? Text("${objPacote["nome"]}")
-          : Text("Poderes de (${objPacote["efeito"]})"),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-              onPressed: () async => {
-                // Fecha A Aplicação & passando alterações
-                Navigator.of(context).pop(pacote.retornaObj())
-              }
-          ), 
-        ),
-
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: _campoNome(),
-            ),
-            // Falha Removível: só em pacotes simples que não são equipamento
-            _podeSerRemovivel()
-            ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10.0),
-              // isExpanded: o texto longo quebra em vez de estourar a largura
-              child: _seletorRemovivel())
-            : const SizedBox(),
-            Expanded(
-              child: ListView.builder(
-                // Espaço no fim para o botão flutuante não cobrir o último item
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: poderes.length,
-                itemBuilder: (BuildContext context, int index){
-                  return InkWell(
-                  child: Card(
-                    child: 
-                    Row( children: <Widget> [
-                      Expanded(
-                        child:
-                          // Caso sejam Arranjos de EAs I
-
-
-                          //# Card de Exibição dos Efeitos
-                          // Exibe os poderes ativos
-                          !["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"])
-                          ? ListTile(
-                            title: Text(poderes[index]['nome']),
-                            subtitle: Text("${poderes[index]['efeito']} ${poderes[index]['graduacao']} • ${CustoPoderes.custoBruto(poderes[index])} pontos"),
-                          ) 
-                          : ListTile(
-                            title: Text('${poderes[index]["efeito"]}: ${poderes[index]['nome']}'),
-                            subtitle: Text("${CustoPoderes.custoBruto(poderes[index])} pontos"),
-                            //subtitle: Text("${poderes[index]['nome']} ${poderes[index]['custo']}"),
-                          ),
-                      ),
-              
-                      IconButton(
-                        tooltip: 'Copiar poder',
-                        icon: const Icon(Icons.content_copy),
-                        onPressed: () => _copiar(index),
-                      ),
-
-                      IconButton(
-                        icon: const  Icon(Icons.delete),
-                        onPressed: () => _remover(index)
-                      )
-              
-                    ],)
-                  ),
-                  onTap: () => _abrir(index),
-                  );
-                },
-                
-              ),
-            ),
-          ],
-        ),
-
-        // add Icone
-
-        floatingActionButton: _botaoAdicionar(),
-      ),
+      child: _tela(),
     );
   }
 }

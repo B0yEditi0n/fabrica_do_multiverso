@@ -169,7 +169,7 @@ class _ScreenPericiasState extends State<ScreenPericias> {
     appendNewListFields();
   }
 
-  Widget _cartaoDesktop(int index) {
+  Widget _cartao(int index) {
     final Pericia pericia = Pericia();
     final bool editavel =
         ["PericiaAdiciona", "PericiaAddAcerto"].contains(listaPercias[index]["classe"]);
@@ -242,7 +242,8 @@ class _ScreenPericiasState extends State<ScreenPericias> {
     );
   }
 
-  Widget _layoutDesktop() {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Perícias'),
@@ -252,161 +253,13 @@ class _ScreenPericiasState extends State<ScreenPericias> {
       body: LarguraMaxima(
         maxima: 1200,
         child: GridView.builder(
-          padding: paddingDesktop,
-          gridDelegate: gradeDesktop(larguraItem: 300, alturaItem: 140),
+          padding: paddingLista(context),
+          gridDelegate: gradeCartoes(context, larguraItem: 300, alturaItem: 140),
           itemCount: listaPercias.length,
-          itemBuilder: (context, index) => _cartaoDesktop(index),
+          itemBuilder: (context, index) => _cartao(index),
         ),
       ),
       floatingActionButton: botaoAdicionar(
-        context,
-        tooltip: 'Adicionar Poder',
-        rotulo: 'Adicionar perícia',
-        onPressed: _adicionar,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (ehDesktop(context)) return _layoutDesktop();
-
-    double screenWidth = MediaQuery.of(context).size.width;
-    //print(screenWidth); // deixar guardado para futuros debug
-    int crossAxisCount = 2;
-    crossAxisCount = screenWidth > 700 ? 2 : 1;
-    return Scaffold(
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: const Text('Pericias'),
-          leading: botaoVoltar(context),
-        ),
-        body: SafeArea(child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-            // Grid de Pericias
-            Expanded(
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 1200),
-                child: GridView.builder(
-                  // Espaço no fim para o botão flutuante não cobrir o último item
-                  padding: const EdgeInsets.only(bottom: 88),
-                  //; configurações de grid
-                  //; para deixar mais proximo de uma ficha 2 colunas de pericias
-                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: crossAxisCount, // Define o número de colunas
-                    crossAxisSpacing: 8,  // Espaço horizontal entre os itens
-                    mainAxisSpacing: 1.0,  // Espaço vertical entre os itens
-                    // Altura fixa: a proporção cortava o item em celulares estreitos
-                    mainAxisExtent: 150,
-                                
-                    
-                  ),
-                                
-                  itemCount: listaPercias.length,
-                  itemBuilder: (context, index){
-                    Pericia pericia = Pericia();
-
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-                                
-                      child: GestureDetector(
-                        // Área inteira do item responde ao toque
-                        behavior: HitTestBehavior.opaque,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            //# Titulo da Perícia
-                            Flexible(child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        listaPercias[index]["escopo"] != null
-                                          ? "${listaPercias[index]["nome"]}: (${listaPercias[index]["escopo"]})"
-                                          : listaPercias[index]["nome"],
-                                        textAlign: TextAlign.center,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    BotaoAjuda(modulo: 'pericias', id: listaPercias[index]["id"]),
-                                  ],
-                                ),
-                                const SizedBox(height: 1),
-                                SizedBox(
-                                  height: 80,
-                                  child: Row(
-                                    // Largura conforme o conteúdo: o total não é cortado
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-
-                                      SizedBox(
-                                        width: 80,
-                                        // # preenchimento da graduação
-                                        child: index < listInputs.length ? 
-                                        TextField(
-                                          controller: listInputs[index],
-                                          keyboardType: TextInputType.number,
-                                          inputFormatters: <TextInputFormatter>[
-                                            FilteringTextInputFormatter.digitsOnly
-                                          ],
-                                          textAlign: TextAlign.center,
-                                          decoration: const InputDecoration(
-                                            border: OutlineInputBorder(),
-                                          ),
-                                          onChanged: (value) => _alterarValor(index, value),
-                                        ) : const SizedBox(),
-                                      ),
-                                  
-                                      const SizedBox(width: 10),
-                                      // o metodo init pode não carregar a tempo da chamda de bonusTotal
-                                      // para evitar problemas refiz a chamada
-                                      pericia.init(listaPercias[index])
-                                        ? Text("Total: ${pericia.bonusTotal()}") 
-                                        : const Text("Total: "), 
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            )),
-                            listaPercias[index]["classe"] != "Pericia" ?
-                            IconButton(
-                              icon: const Icon(Icons.delete),
-
-                              onPressed: () => _remover(index),
-                            ) : const SizedBox(),
-                          ],
-                        ),
-
-                        onTap: () => _editar(index),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: SizedBox(
-                child: Text('Total: ${custoTotal.toString()}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))
-              ),
-            )
-          ]
-                ),
-        )),
-
-      //# Botão de Adicionar novas Perícias
-      floatingActionButton: botaoAdicionar(
-        context,
         tooltip: 'Adicionar Poder',
         rotulo: 'Adicionar perícia',
         onPressed: _adicionar,
@@ -414,6 +267,3 @@ class _ScreenPericiasState extends State<ScreenPericias> {
     );
   }
 }
-
-
-

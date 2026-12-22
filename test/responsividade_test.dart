@@ -18,6 +18,8 @@ import 'package:fabrica_do_multiverso/screens/components/save_option_component.d
 import 'package:fabrica_do_multiverso/screens/complicacoes/ScreenComplicacoes.dart';
 import 'package:fabrica_do_multiverso/screens/pericias/functions/addPericias.dart';
 import 'package:fabrica_do_multiverso/screens/poderes/ScreenEditorPoderes.dart';
+import 'package:fabrica_do_multiverso/screens/poderes/ScreenControlePacote.dart';
+import 'package:fabrica_do_multiverso/screens/poderes/poderes/cartao_poder.dart';
 import 'package:fabrica_do_multiverso/screens/poderes/poderes/popup_addPoderes.dart';
 import 'package:fabrica_do_multiverso/screens/vantagens/functions/addVantagens.dart';
 
@@ -105,6 +107,7 @@ void main() {
       '/pericias',
       '/complicacoes',
       '/ofensiva',
+      '/progressao',
     ]) {
       testWidgets('$rota cabe em $rotulo', (tester) async {
         await usarTela(tester, tamanho);
@@ -205,6 +208,62 @@ void main() {
       await assentar(tester);
       expect(tester.takeException(), isNull);
       expect(find.text('Adicionar Modificador'), findsOneWidget);
+    });
+
+    testWidgets('poderes, pacote e editor preenchidos cabem em $rotulo',
+        (tester) async {
+      await usarTela(tester, tamanho);
+      await tester.runAsync(() async {
+        await personagem.poderes.novoPoder(
+            "Rajada de energia com nome comprido", "E013", "EfeitoDano");
+        await personagem.poderes.novoPoder("Dreno", "E016", "EfeitoOfensivo");
+        await personagem.poderes.novoPoder("Treino", "PB04", "EfeitoBonus");
+      });
+      final List lista = personagem.poderes.poderesLista;
+      final Map pacote = {
+        "nome": "Armadura tecnológica experimental",
+        "efeito": "Removível",
+        "tipo": "R",
+        "removivel": 2,
+        "class": "PacotesEfeitos",
+        "idCriacao": "A1",
+        "efeitos": [Map.from(lista[0]), Map.from(lista[1])],
+      };
+      lista.add(pacote);
+
+      await tester.pumpWidget(FabricaHerois());
+      await tester.pump();
+      tester.state<NavigatorState>(find.byType(Navigator)).pushNamed('/poderes');
+      await assentar(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(CartaoPoder), findsNWidgets(4));
+
+      for (final Map poder in List<Map>.from(lista)) {
+        final Widget tela = poder["class"] == "PacotesEfeitos"
+            ? ControladorDePacotes(objPacote: poder)
+            : powerEdit(objEfeito: poder);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(embrulhar(tela));
+        await assentar(tester);
+        expect(tester.takeException(), isNull, reason: poder["nome"]);
+      }
+    });
+
+    testWidgets('gaveta abre a seção e a volta atualiza a ficha em $rotulo',
+        (tester) async {
+      await usarTela(tester, tamanho);
+      await tester.pumpWidget(FabricaHerois());
+      await assentar(tester);
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.widgetWithText(ListTile, 'Habilidades'));
+      await assentar(tester);
+      expect(tester.takeException(), isNull);
+      await tester.enterText(find.byType(TextField).first, '4');
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await assentar(tester);
+      expect(find.text('8 / 150'), findsOneWidget);
     });
   }
 }

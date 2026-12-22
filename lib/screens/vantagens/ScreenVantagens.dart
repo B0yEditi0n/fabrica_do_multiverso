@@ -107,7 +107,7 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
     });
   }
 
-  Widget _cartaoDesktop(int index) {
+  Widget _cartao(int index) {
     final ColorScheme cores = Theme.of(context).colorScheme;
     final Map v = addVantagens[index];
     final Vantagem atual = Vantagem();
@@ -161,7 +161,8 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
     );
   }
 
-  Widget _layoutDesktop() {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vantagens'),
@@ -173,99 +174,13 @@ class _ScreenVantagensState extends State<ScreenVantagens> {
         child: addVantagens.isEmpty
             ? const Center(child: Text('Nenhuma vantagem adicionada.'))
             : GridView.builder(
-                padding: paddingDesktop,
-                gridDelegate: gradeDesktop(larguraItem: 420, alturaItem: 96),
+                padding: paddingLista(context),
+                gridDelegate: gradeCartoes(context, larguraItem: 420, alturaItem: 96),
                 itemCount: addVantagens.length,
-                itemBuilder: (context, index) => _cartaoDesktop(index),
+                itemBuilder: (context, index) => _cartao(index),
               ),
       ),
       floatingActionButton: botaoAdicionar(
-        context,
-        tooltip: 'Adicionar Vantagem',
-        rotulo: 'Adicionar vantagem',
-        onPressed: _adicionar,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (ehDesktop(context)) return _layoutDesktop();
-
-    return Scaffold(
-      appBar: AppBar(
-        //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: const Text('Vantagens'),
-        leading: botaoVoltar(context),
-      ),
-
-      body: SafeArea(child: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              // Espaço no fim para o botão flutuante não cobrir o último item
-              padding: const EdgeInsets.only(bottom: 88),
-              itemCount: addVantagens.length,
-              itemBuilder: (BuildContext context, int index){
-
-                Vantagem currentVatagem = Vantagem();
-                currentVatagem.init(addVantagens[index]);
-                
-                return InkWell(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 10.0),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 15.0),
-                            child: Row(children:[
-                              Expanded(
-                                child: 
-                                currentVatagem.returnTotalGrad() == 1 
-                                ? Text(
-                                  "${addVantagens[index]["nome"]} ${addVantagens[index]["txtDec"].isNotEmpty
-                                    ? '(${addVantagens[index]["txtDec"]})' 
-                                    : ""
-                                  }", 
-                                textAlign: TextAlign.center,
-                                )
-                                : Text(
-                                  "${addVantagens[index]["nome"]}[${currentVatagem.returnTotalGrad()}] ${addVantagens[index]["txtDec"].isNotEmpty 
-                                    ? '(${addVantagens[index]["txtDec"]})' 
-                                    : ""
-                                  }", 
-                                  textAlign: TextAlign.center,
-                                )
-                              ),
-                              BotaoAjuda(modulo: 'vantagens', id: addVantagens[index]["id"]),
-                              IconButton(
-                              icon: const  Icon(Icons.delete),
-                              onPressed: () => _remover(index),
-                              ),
-                            ]),
-                          ),
-                        ),
-                      )
-                    ]
-                  ),
-                  onTap: () => _editar(index),
-                );
-              },
-              
-            
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Text("Total: ${cutoTotal.toString()}", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          )
-        ],
-      )),
-
-      floatingActionButton: botaoAdicionar(
-        context,
         tooltip: 'Adicionar Vantagem',
         rotulo: 'Adicionar vantagem',
         onPressed: _adicionar,

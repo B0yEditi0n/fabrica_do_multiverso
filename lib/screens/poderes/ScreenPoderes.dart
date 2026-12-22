@@ -136,16 +136,13 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
 
   Widget _botaoAdicionar() {
     return botaoAdicionar(
-      context,
       tooltip: 'Adicionar Poder',
       rotulo: 'Adicionar poder',
       onPressed: _adicionar,
     );
   }
 
-  //# Layout de computador
-
-  Widget _cartaoDesktop(int index) {
+  Widget _cartao(int index) {
     final Map p = poderes[index];
     final bool ePacote = ["EfeitosAlternativos", "PacotesEfeitos"].contains(p["class"]);
     final Map item = personagem.poderes.poderesLista[index];
@@ -162,7 +159,8 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
     );
   }
 
-  Widget _layoutDesktop() {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Poderes'),
@@ -174,105 +172,13 @@ class _ScreenPoderesState extends State<ScreenPoderes> {
         child: poderes.isEmpty
           ? const Center(child: Text('Nenhum poder adicionado.'))
           : SingleChildScrollView(
-              padding: paddingDesktop,
+              padding: paddingLista(context),
               child: GradePoderes(cartoes: [
-                for (int i = 0; i < poderes.length; i++) _cartaoDesktop(i),
+                for (int i = 0; i < poderes.length; i++) _cartao(i),
               ]),
             ),
       ),
       floatingActionButton: _botaoAdicionar(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (ehDesktop(context)) return _layoutDesktop();
-
-    return Scaffold(
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,          
-          title: const Text("Poderes"),
-        ),
-
-        bottomNavigationBar: SafeArea(child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Text(
-            'Total: ${personagem.poderes.calculaTotal()}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-          ),
-        )),
-
-        body: ListView.builder(
-          // Espaço no fim para o botão flutuante não cobrir o último item
-          padding: const EdgeInsets.only(bottom: 88),
-          itemCount: poderes.length,
-          itemBuilder: (BuildContext context, int index){
-            return InkWell(
-            child: Column(
-              children: [
-                Card(
-                  child: 
-                  Row( children: <Widget> [
-                    Expanded(
-                      child:
-                        //# Card de Exibição
-                        // Exibe os poderes ativos
-                        !["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"]) 
-                        ? ListTile(
-                          title: Text(poderes[index]['nome']),
-                          subtitle: Text("${poderes[index]['efeito']} ${poderes[index]['graduacao']} • ${CustoPoderes.custoItem(personagem.poderes.poderesLista[index])} pontos"),
-                        ) 
-                        : ListTile(
-                          title: Text('${poderes[index]["efeito"]}: ${poderes[index]['nome']}'),
-                          subtitle: Text(CustoPoderes.eEquipamento(personagem.poderes.poderesLista[index])
-                            ? "${CustoPoderes.custoBruto(personagem.poderes.poderesLista[index])} pontos de equipamento"
-                            : "${CustoPoderes.custoItem(personagem.poderes.poderesLista[index])} pontos"),
-                        ),
-                    ),
-                
-                    IconButton(
-                      tooltip: 'Copiar poder',
-                      icon: const Icon(Icons.content_copy),
-                      onPressed: () => _copiar(index),
-                    ),
-
-                    IconButton(
-                      icon: const  Icon(Icons.delete),
-                      onPressed: () => _remover(index)
-                    ),
-                  ],
-                  )
-                ),
-                ["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"]) 
-                ? Padding(
-                  padding: const EdgeInsets.only(left: 30.0),
-                  child: Card(
-                    child: ListView.builder(
-                      itemCount: poderes[index]["efeitos"].length,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, indexE) {
-                        return ListTile(
-                          title: poderes[index]["efeitos"][indexE]["nome"] != "" 
-                          ? Text("${poderes[index]["efeitos"][indexE]["nome"]}: ${poderes[index]["efeitos"][indexE]["efeito"]}")
-                          : Text("${poderes[index]["efeitos"][indexE]["efeito"]}")
-                        );
-                      }
-                    )
-                  ),
-                ) : const SizedBox()
-              ],
-            ),
-            onTap: () => _abrir(index),
-            );
-          },
-          
-        ),
-
-        //# Icone de Adicionar Novos Poderes
-
-        floatingActionButton: _botaoAdicionar(),
     );
   }
 }

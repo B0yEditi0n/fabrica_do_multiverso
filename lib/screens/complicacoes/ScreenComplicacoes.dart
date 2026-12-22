@@ -37,8 +37,7 @@ class _ScreenComplicacoesState extends State<ScreenComplicacoes> {
         body: LarguraMaxima(
           maxima: 900,
           child: ListView.builder(
-          // Espaço no fim para o botão flutuante não cobrir o último item
-          padding: ehDesktop(context) ? paddingDesktop : const EdgeInsets.only(bottom: 88),
+          padding: paddingLista(context),
           itemCount: editComplicacoes.length,
           itemBuilder: (BuildContext context, int index){
             return InkWell(
@@ -98,7 +97,6 @@ class _ScreenComplicacoesState extends State<ScreenComplicacoes> {
         //# Icone de Adicionar Novos Poderes
 
         floatingActionButton: botaoAdicionar(
-          context,
           tooltip: 'Adicionar Complicação',
           rotulo: 'Adicionar complicação',
           onPressed: () async => {

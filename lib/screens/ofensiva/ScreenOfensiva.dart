@@ -27,8 +27,9 @@ class _ScreenOfensivaState extends State<ScreenOfensiva> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: paddingLista(context),
               children: [
+                Card(child: Column(children: [
                 SwitchListTile(
                   title: const Text('Incluir desarmado na ofensiva'),
                   subtitle: const Text(
@@ -45,7 +46,8 @@ class _ScreenOfensivaState extends State<ScreenOfensiva> {
                   onChanged: (valor) =>
                       setState(() => personagem.incluirArremesso = valor),
                 ),
-                const Divider(),
+                ])),
+                const SizedBox(height: 8),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   child: Text('Ataques na ficha',

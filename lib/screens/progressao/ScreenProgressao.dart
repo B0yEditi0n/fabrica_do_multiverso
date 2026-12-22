@@ -157,8 +157,7 @@ class _ScreenProgressaoState extends State<ScreenProgressao> {
       body: LarguraMaxima(
         maxima: 900,
         child: ListView(
-        // Espaço no fim para o botão flutuante não cobrir o último item
-        padding: ehDesktop(context) ? paddingDesktop : const EdgeInsets.fromLTRB(8, 8, 8, 88),
+        padding: paddingLista(context),
         children: [
           _resumo(),
           if (lista.isEmpty)
@@ -175,7 +174,6 @@ class _ScreenProgressaoState extends State<ScreenProgressao> {
       ),
       ),
       floatingActionButton: botaoAdicionar(
-        context,
         tooltip: 'Adicionar sessão',
         rotulo: 'Adicionar sessão',
         onPressed: () => _editar(_prog.novo(), novo: true),

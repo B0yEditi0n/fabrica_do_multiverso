@@ -165,7 +165,7 @@ void main() {
 
   group('A. Tela de origem continua visível', () {
     final Map<String, Widget Function()> telas = {
-      'Pericias': () => const ScreenPericias(),
+      'Perícias': () => const ScreenPericias(),
       'Vantagens': () => const ScreenVantagens(),
       'Complicações': () => const ScreenComplicacoes(),
       'Poderes': () => const ScreenPoderes(),

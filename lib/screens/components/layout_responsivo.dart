@@ -1,13 +1,19 @@
 //# Layout responsivo (celular x computador)
 //
-// Abaixo de [larguraDesktop] o app usa o layout de celular de sempre: os
-// helpers daqui devolvem o widget sem mudança nenhuma. A partir dela, o
-// conteúdo ganha largura máxima, colunas e o menu lateral fica fixo.
+// As telas são as mesmas nos dois: cartões que mudam de número de colunas
+// conforme a largura. A partir de [larguraDesktop] o conteúdo ganha largura
+// máxima e o menu lateral fica fixo; abaixo dela o menu é uma gaveta.
 
 import 'package:material_ui/material_ui.dart';
 
 /// Largura (px lógicos) a partir da qual vale o layout de computador.
 const double larguraDesktop = 900;
+
+/// Abaixo desta largura os cartões ocupam a tela toda (celular em pé).
+const double larguraCelular = 600;
+
+bool ehCelular(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < larguraCelular;
 
 bool ehDesktop(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= larguraDesktop;
@@ -35,7 +41,7 @@ Widget? botaoVoltar(BuildContext context) {
 }
 
 /// Centraliza o conteúdo e limita a largura no computador.
-/// No celular devolve [child] intacto.
+/// No celular ocupa a largura toda, fora da área de gestos do sistema.
 class LarguraMaxima extends StatelessWidget {
   final double maxima;
   final Widget child;
@@ -44,7 +50,7 @@ class LarguraMaxima extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!ehDesktop(context)) return child;
+    if (!ehDesktop(context)) return SafeArea(top: false, child: child);
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -55,7 +61,7 @@ class LarguraMaxima extends StatelessWidget {
   }
 }
 
-/// Total da seção num selo na barra superior (layout de computador).
+/// Total da seção num selo na barra superior.
 class TotalBarra extends StatelessWidget {
   final String texto;
   final bool alerta;
@@ -87,21 +93,12 @@ class TotalBarra extends StatelessWidget {
   }
 }
 
-/// Botão flutuante de adicionar. No celular é o botão redondo de sempre;
-/// no computador mostra também o texto.
-Widget botaoAdicionar(
-  BuildContext context, {
+/// Botão flutuante de adicionar, com ícone e texto.
+Widget botaoAdicionar({
   required String tooltip,
   required String rotulo,
   required VoidCallback onPressed,
 }) {
-  if (!ehDesktop(context)) {
-    return FloatingActionButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      child: const Icon(Icons.add),
-    );
-  }
   return FloatingActionButton.extended(
     tooltip: tooltip,
     onPressed: onPressed,
@@ -111,12 +108,24 @@ Widget botaoAdicionar(
   );
 }
 
-/// Grade de cartões do layout de computador: colunas de até [larguraItem]
-/// e altura fixa [alturaItem], com espaço no fim para o botão flutuante.
-SliverGridDelegate gradeDesktop({
+/// Grade de cartões com altura fixa [alturaItem]. No celular tem
+/// [colunasCelular] colunas; em telas maiores, colunas de até [larguraItem].
+SliverGridDelegate gradeCartoes(
+  BuildContext context, {
   required double larguraItem,
   required double alturaItem,
+  int colunasCelular = 1,
 }) {
+  if (ehCelular(context)) {
+    // Celulares muito estreitos não comportam dois cartões lado a lado
+    final bool estreito = MediaQuery.sizeOf(context).width < 350;
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: estreito ? 1 : colunasCelular,
+      mainAxisExtent: alturaItem,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+    );
+  }
   return SliverGridDelegateWithMaxCrossAxisExtent(
     maxCrossAxisExtent: larguraItem,
     mainAxisExtent: alturaItem,
@@ -125,5 +134,8 @@ SliverGridDelegate gradeDesktop({
   );
 }
 
-/// Espaçamento interno das listas e grades no computador.
-const EdgeInsets paddingDesktop = EdgeInsets.fromLTRB(24, 20, 24, 96);
+/// Espaçamento interno das listas e grades, com espaço no fim para o botão
+/// flutuante não cobrir o último item.
+EdgeInsets paddingLista(BuildContext context) => ehCelular(context)
+    ? const EdgeInsets.fromLTRB(12, 12, 12, 96)
+    : const EdgeInsets.fromLTRB(24, 20, 24, 96);
