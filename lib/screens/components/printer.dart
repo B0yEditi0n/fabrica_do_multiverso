@@ -857,8 +857,7 @@ class Printer {
     );
   }
 
-  static Future<void> generatePDF(Uint8List fileImg,
-      {TemaFicha tema = TemaFicha.padrao}) async {
+  static Future<void> generatePDF(Uint8List fileImg, {TemaFicha tema = TemaFicha.padrao}) async {
     final Uint8List bytes = await gerarBytes(fileImg, tema: tema);
     await entregarPDF(bytes);
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/progressao/lib_progressao.dart';
 
@@ -153,9 +154,10 @@ class _ScreenProgressaoState extends State<ScreenProgressao> {
             ),
         ],
       ),
-      body: ListView(
-        // Espaço no fim para o botão flutuante não cobrir o último item
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
+      body: LarguraMaxima(
+        maxima: 900,
+        child: ListView(
+        padding: paddingLista(context),
         children: [
           _resumo(),
           if (lista.isEmpty)
@@ -170,9 +172,10 @@ class _ScreenProgressaoState extends State<ScreenProgressao> {
           for (Map r in lista) _cardSessao(r),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      ),
+      floatingActionButton: botaoAdicionar(
         tooltip: 'Adicionar sessão',
-        child: const Icon(Icons.add),
+        rotulo: 'Adicionar sessão',
         onPressed: () => _editar(_prog.novo(), novo: true),
       ),
     );

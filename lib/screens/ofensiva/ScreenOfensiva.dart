@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/ofensiva/lib_ofensiva.dart';
@@ -19,18 +20,16 @@ class _ScreenOfensivaState extends State<ScreenOfensiva> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ofensiva'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: botaoVoltar(context),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: paddingLista(context),
               children: [
+                Card(child: Column(children: [
                 SwitchListTile(
                   title: const Text('Incluir desarmado na ofensiva'),
                   subtitle: const Text(
@@ -47,7 +46,8 @@ class _ScreenOfensivaState extends State<ScreenOfensiva> {
                   onChanged: (valor) =>
                       setState(() => personagem.incluirArremesso = valor),
                 ),
-                const Divider(),
+                ])),
+                const SizedBox(height: 8),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   child: Text('Ataques na ficha',

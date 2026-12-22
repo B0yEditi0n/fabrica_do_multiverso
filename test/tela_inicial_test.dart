@@ -51,12 +51,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Avisos 1'), 100,
+    await tester.scrollUntilVisible(find.text('Avisos'), 100,
         scrollable: find.descendant(
             of: find.byType(Drawer), matching: find.byType(Scrollable)));
-    expect(find.text('Avisos 1'), findsOneWidget);
+    expect(find.text('Avisos'), findsOneWidget);
+    expect(find.widgetWithText(Badge, '1'), findsOneWidget);
 
-    await tester.tap(find.text('Avisos 1'));
+    await tester.tap(find.text('Avisos'));
     await tester.pumpAndSettle();
     expect(find.textContaining('5 acima dos 15 disponíveis'), findsOneWidget);
   });

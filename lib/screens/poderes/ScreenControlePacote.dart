@@ -1,6 +1,8 @@
 import 'package:fabrica_do_multiverso/script/poderes/lib_custos.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fabrica_do_multiverso/screens/components/abrir_popup.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
+import 'package:fabrica_do_multiverso/screens/poderes/poderes/cartao_poder.dart';
 
 //Screens
 import 'package:fabrica_do_multiverso/screens/poderes/ScreenEditorPoderes.dart';
@@ -124,6 +126,192 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
     nomePoder.text = pacote.nomePacote;
   }
 
+  Future<void> _remover(int index) async {
+    Map efeitoEnpacotado = pacote.efeitos[index];
+    // Aciona o destrutor
+    if(efeitoEnpacotado["class"] != "PacotesEfeitos"){
+      // Classe correta, para que bônus aplicados na ficha sejam retirados
+      Efeito deadPower = Efeito.porClasse(efeitoEnpacotado["class"]);
+      await deadPower.reinstanciarMetodo(pacote.efeitos[index]);
+      deadPower.destrutor();
+    }else{
+      PacotesEfeitos deadPackege = PacotesEfeitos();
+      await deadPackege.instanciarMetodo(pacote.efeitos[index]);
+      deadPackege.destrutor();
+    }
+
+    pacote.efeitos.removeAt(index);
+    setState(() {
+
+      poderes = pacote.efeitos;
+    });
+  }
+
+  Future<void> _abrir(int index) async {
+    atualizarValores(){
+      setState(() {
+        poderes = pacote.efeitos;
+      });
+    }
+
+    Map? returnObjPoder;
+    Map inputObjEfeito = poderes[index];
+
+    if(!["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"])){
+
+      returnObjPoder = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => powerEdit(objEfeito: inputObjEfeito)),
+      );
+    }else{
+      returnObjPoder = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => ControladorDePacotes(objPacote: inputObjEfeito)),
+      );
+    }
+    if(returnObjPoder != null && returnObjPoder.isNotEmpty){
+      pacote.efeitos[index] = returnObjPoder;
+    }
+    atualizarValores();
+  }
+
+  Future<void> _adicionar() async {
+    objPoder = {};
+    objPoder = await abrirPopup<Map>(
+      context,
+      DynamicDialog(tipo: objPacote["tipo"], descNome: nomearEfeitos),
+    ) ?? {};
+    //! Atualiza a Lista de poderes
+    if(objPoder.isNotEmpty){
+      _addPoderes(objPoder);
+    }
+  }
+
+  Widget _botaoAdicionar() {
+    return botaoAdicionar(
+      tooltip: 'Adicionar Poder',
+      rotulo: 'Adicionar poder',
+      onPressed: _adicionar,
+    );
+  }
+
+  Widget _cartao(int index) {
+    final Map p = poderes[index];
+    final bool ePacote = ["EfeitosAlternativos", "PacotesEfeitos"].contains(p["class"]);
+    final String pontos = "${CustoPoderes.custoBruto(p)} pontos";
+    return CartaoPoder(
+      titulo: ePacote ? "${p["efeito"]}: ${p["nome"]}" : "${p["nome"]}",
+      subtitulo: ePacote ? pontos : "${p["efeito"]} ${p["graduacao"]} • $pontos",
+      efeitos: ePacote ? CartaoPoder.nomesEfeitos(p["efeitos"]) : const [],
+      onTap: () => _abrir(index),
+      onCopiar: () => _copiar(index),
+      onRemover: () => _remover(index),
+    );
+  }
+
+  Widget _campoNome() {
+    return TextField(
+      controller: nomePoder,
+      style: const TextStyle(
+
+      ),
+      onChanged: (valor) =>{
+        pacote.nomePacote = nomePoder.text,
+        objPacote = pacote.retornaObj(),
+      },
+    );
+  }
+
+  Widget _seletorRemovivel() {
+    return DropdownButton<int>(
+      isExpanded: true,
+      itemHeight: 56,
+      value: pacote.removivel,
+      items: const [
+        DropdownMenuItem(value: 0, child: Text('Não removível')),
+        DropdownMenuItem(value: 1, child: Text('Removível (-1 a cada 5 pontos)')),
+        DropdownMenuItem(value: 2, child: Text('Facilmente removível (-2 a cada 5 pontos)')),
+      ],
+      onChanged: (valor) => setState(() {
+        pacote.removivel = valor ?? 0;
+        objPacote = pacote.retornaObj();
+      }),
+    );
+  }
+
+  // Falha Removível: só em pacotes simples que não são equipamento
+  bool _podeSerRemovivel() =>
+    pacote.getType() == "R" && !_eEquipamento();
+
+  bool _eEquipamento() => CustoPoderes.eEquipamento(pacote.retornaObj());
+
+  String _textoTotal() => _eEquipamento()
+    ? 'Total: ${CustoPoderes.custoBruto(pacote.retornaObj())}'
+    : 'Total: ${pacote.custearAlteracoes()}';
+
+  Widget _tela() {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(objPacote["nome"] != ""
+          ? "${objPacote["nome"]}"
+          : "Poderes de (${objPacote["efeito"]})"),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(pacote.retornaObj()),
+        ),
+        actions: [TotalBarra(_textoTotal())],
+      ),
+      body: LarguraMaxima(
+        maxima: 1200,
+        child: SingleChildScrollView(
+          padding: paddingLista(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  // Lado a lado em telas largas, um embaixo do outro no celular
+                  child: Flex(
+                    direction: ehCelular(context) ? Axis.vertical : Axis.horizontal,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        fit: ehCelular(context) ? FlexFit.loose : FlexFit.tight,
+                        child: _campoNome(),
+                      ),
+                      if (_podeSerRemovivel()) ...[
+                        const SizedBox(width: 24, height: 12),
+                        Flexible(
+                          fit: ehCelular(context) ? FlexFit.loose : FlexFit.tight,
+                          child: _seletorRemovivel(),
+                        ),
+                      ],
+                      if (_eEquipamento()) ...[
+                        const SizedBox(width: 24, height: 12),
+                        const Text('Custa pontos de equipamento'),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (poderes.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(48),
+                  child: Text('Nenhum poder neste pacote.', textAlign: TextAlign.center),
+                ),
+              GradePoderes(cartoes: [
+                for (int i = 0; i < poderes.length; i++) _cartao(i),
+              ]),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: _botaoAdicionar(),
+    );
+  }
+
   //# Widgets
   @override
   Widget build(BuildContext context) {
@@ -133,184 +321,7 @@ class _ControladorDePacotesState extends State<ControladorDePacotes> {
       onPopInvokedWithResult: (didPop, result) {
         if(!didPop){ Navigator.of(context).pop(pacote.retornaObj()); }
       },
-      child: Scaffold(
-        bottomNavigationBar: SafeArea(child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Text(
-            CustoPoderes.eEquipamento(pacote.retornaObj())
-              ? 'Total: ${CustoPoderes.custoBruto(pacote.retornaObj())} pontos de equipamento'
-              : 'Total: ${pacote.custearAlteracoes()} pontos',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-          ),
-        )),
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,          
-          title: objPacote["nome"] != "" 
-          ? Text("${objPacote["nome"]}")
-          : Text("Poderes de (${objPacote["efeito"]})"),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-              onPressed: () async => {
-                // Fecha A Aplicação & passando alterações
-                Navigator.of(context).pop(pacote.retornaObj())
-              }
-          ), 
-        ),
-
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: TextField(
-                controller: nomePoder,
-                style: const TextStyle(
-                  
-                ),
-                onChanged: (valor) =>{
-                  pacote.nomePacote = nomePoder.text,
-                  objPacote = pacote.retornaObj(),
-                },
-              ),
-            ),
-            // Falha Removível: só em pacotes simples que não são equipamento
-            pacote.getType() == "R" && !CustoPoderes.eEquipamento(pacote.retornaObj())
-            ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10.0),
-              // isExpanded: o texto longo quebra em vez de estourar a largura
-              child: DropdownButton<int>(
-                isExpanded: true,
-                itemHeight: 56,
-                value: pacote.removivel,
-                items: const [
-                  DropdownMenuItem(value: 0, child: Text('Não removível')),
-                  DropdownMenuItem(value: 1, child: Text('Removível (-1 a cada 5 pontos)')),
-                  DropdownMenuItem(value: 2, child: Text('Facilmente removível (-2 a cada 5 pontos)')),
-                ],
-                onChanged: (valor) => setState(() {
-                  pacote.removivel = valor ?? 0;
-                  objPacote = pacote.retornaObj();
-                }),
-              ))
-            : const SizedBox(),
-            Expanded(
-              child: ListView.builder(
-                // Espaço no fim para o botão flutuante não cobrir o último item
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: poderes.length,
-                itemBuilder: (BuildContext context, int index){
-                  return InkWell(
-                  child: Card(
-                    child: 
-                    Row( children: <Widget> [
-                      Expanded(
-                        child:
-                          // Caso sejam Arranjos de EAs I
-
-
-                          //# Card de Exibição dos Efeitos
-                          // Exibe os poderes ativos
-                          !["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"])
-                          ? ListTile(
-                            title: Text(poderes[index]['nome']),
-                            subtitle: Text("${poderes[index]['efeito']} ${poderes[index]['graduacao']} • ${CustoPoderes.custoBruto(poderes[index])} pontos"),
-                          ) 
-                          : ListTile(
-                            title: Text('${poderes[index]["efeito"]}: ${poderes[index]['nome']}'),
-                            subtitle: Text("${CustoPoderes.custoBruto(poderes[index])} pontos"),
-                            //subtitle: Text("${poderes[index]['nome']} ${poderes[index]['custo']}"),
-                          ),
-                      ),
-              
-                      IconButton(
-                        tooltip: 'Copiar poder',
-                        icon: const Icon(Icons.content_copy),
-                        onPressed: () => _copiar(index),
-                      ),
-
-                      IconButton(
-                        icon: const  Icon(Icons.delete),
-                        onPressed: () async {
-                          
-                          Map efeitoEnpacotado = pacote.efeitos[index];
-                          // Aciona o destrutor
-                          if(efeitoEnpacotado["class"] != "PacotesEfeitos"){
-                            // Classe correta, para que bônus aplicados na ficha sejam retirados
-                            Efeito deadPower = Efeito.porClasse(efeitoEnpacotado["class"]);
-                            await deadPower.reinstanciarMetodo(pacote.efeitos[index]);
-                            deadPower.destrutor();
-                          }else{
-                            PacotesEfeitos deadPackege = PacotesEfeitos();
-                            await deadPackege.instanciarMetodo(pacote.efeitos[index]);
-                            deadPackege.destrutor();
-                          }
-
-                          pacote.efeitos.removeAt(index);
-                          setState(() {
-                            
-                            poderes = pacote.efeitos;
-                          });
-
-                          
-                        }
-                      )
-              
-                    ],)
-                  ),
-                  onTap: () async {
-                    atualizarValores(){
-                      setState(() {
-                        poderes = pacote.efeitos;
-                      });
-                    }
-
-                    Map? returnObjPoder;
-                    Map inputObjEfeito = poderes[index];
-
-                    if(!["EfeitosAlternativos", "PacotesEfeitos"].contains(poderes[index]["class"])){
-                      
-                      returnObjPoder = await Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => powerEdit(objEfeito: inputObjEfeito)),
-                      );
-                    }else{
-                      returnObjPoder = await Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => ControladorDePacotes(objPacote: inputObjEfeito)),
-                      );
-                    }
-                    if(returnObjPoder != null && returnObjPoder.isNotEmpty){
-                      pacote.efeitos[index] = returnObjPoder;
-                    }
-                    atualizarValores();                      
-                  },
-                  );
-                },
-                
-              ),
-            ),
-          ],
-        ),
-
-        // add Icone
-
-        floatingActionButton: FloatingActionButton(
-          tooltip: 'Adicionar Poder',
-          child: const Icon(Icons.add),
-          // Ação e PopUP
-          onPressed: () async => {
-            objPoder = {},            
-            objPoder = await abrirPopup<Map>(
-              context,
-              DynamicDialog(tipo: objPacote["tipo"], descNome: nomearEfeitos)
-            ) ?? {},
-            //! Atualiza a Lista de poderes
-            if(objPoder.isNotEmpty){
-              _addPoderes(objPoder)
-            }            
-          },
-        ),
-      ),
+      child: _tela(),
     );
   }
 }

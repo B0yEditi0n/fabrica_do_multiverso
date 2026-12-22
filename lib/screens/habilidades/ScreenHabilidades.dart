@@ -1,5 +1,6 @@
 import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
 import 'package:fabrica_do_multiverso/screens/components/botao_ajuda.dart';
 import 'package:flutter/services.dart';
 
@@ -67,107 +68,92 @@ class _ScreenHabilidadesState extends State<ScreenHabilidades> {
     super.dispose();
   }
 
+  // Campo de valor da habilidade
+  Widget _campo(int index) {
+    return TextField(
+      controller: listInputs[index],
+      textAlign: TextAlign.center,
+      keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: false),
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.allow(RegExp(r'^-?\d*')),
+      ],
+      onChanged: ((value) => {
+        currentHabi = personagem.habilidades.getIndex(index),
+        if (
+          int.tryParse(value) != null &&
+          int.parse(value) >= -5
+          ){
+          currentHabi.valor = int.parse(value),
+          currentHabi.ausente = false,
+        }else if (
+          ( value == '-' ) || 
+          (int.tryParse(value) != null && int.parse(value) < -5)
+          ){
+          currentHabi.valor = -5,
+          currentHabi.ausente = true,
+        },
+
+        personagem.habilidades.listHab[index] = currentHabi.objHabilidade(),
+
+        setState(() {
+          bonusTotal[index] = currentHabi.valorTotal();
+          custoTotal = personagem.habilidades.calculaTotal();                          
+        }),
+
+      }),
+    );
+  }
+
+  Widget _cartao(int index) {
+    bool ausente = personagem.habilidades.listHab[index]["ausente"] == true;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    listHabilidade[index]["nome"],
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                BotaoAjuda(modulo: 'habilidades', id: listHabilidade[index]["id"]),
+              ],
+            ),
+            SizedBox(width: 120, child: _campo(index)),
+            const SizedBox(height: 8),
+            Text(
+              ausente ? "Ausente" : "Valor total ${bonusTotal[index]}",
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Obtém a largura da tela
-    double screenWidth = MediaQuery.of(context).size.width; // print(screenWidth); // deixar guardado para futuros debug
-    // Define o número de colunas com base na largura da tela
-    int crossAxisCount = 2;
-
-    // 2 colunas para telas maiores, 1 para menores
-    crossAxisCount = screenWidth > 1000 ? 2 : 1;
-    
-
     return Scaffold(
-        appBar: AppBar(
-          //backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: const Text('Habilidades'),
-          leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () async => {
-                    // Fecha A Aplicação & passando alterações
-                    Navigator.of(context).pop()
-                  }),
+      appBar: AppBar(
+        title: const Text('Habilidades'),
+        leading: botaoVoltar(context),
+        actions: [TotalBarra('Total: $custoTotal')],
+      ),
+      body: LarguraMaxima(
+        maxima: 1100,
+        child: GridView.builder(
+          padding: paddingLista(context),
+          gridDelegate: gradeCartoes(context, colunasCelular: 2, larguraItem: 260, alturaItem: 170),
+          itemCount: listHabilidade.length,
+          itemBuilder: (context, index) => _cartao(index),
         ),
-        body: SafeArea(child: Column(
-          children: [
-          // Grid de habilidades
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 16.0),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount, // Define o número de colunas
-                mainAxisSpacing: 2.8,
-                crossAxisSpacing: 16,
-                // Altura fixa: em celulares estreitos a proporção cortava o conteúdo
-                mainAxisExtent: 110,
-              ),
-              itemCount: listHabilidade.length,
-              itemBuilder: (context, index) {
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          listHabilidade[index]["nome"],
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        BotaoAjuda(modulo: 'habilidades', id: listHabilidade[index]["id"]),
-                      ],
-                    ),
-                    TextField(
-                      controller: listInputs[index],
-                      textAlign: TextAlign.center,
-                      keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: false),
-                      inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.allow(RegExp(r'^-?\d*')),
-                      ],
-                      onChanged: ((value) => {
-                        currentHabi = personagem.habilidades.getIndex(index),
-                        if (
-                          int.tryParse(value) != null &&
-                          int.parse(value) >= -5
-                          ){
-                          currentHabi.valor = int.parse(value),
-                          currentHabi.ausente = false,
-                        }else if (
-                          ( value == '-' ) || 
-                          (int.tryParse(value) != null && int.parse(value) < -5)
-                          ){
-                          currentHabi.valor = -5,
-                          currentHabi.ausente = true,
-                        },
-
-                        personagem.habilidades.listHab[index] = currentHabi.objHabilidade(),
-
-                        setState(() {
-                          bonusTotal[index] = currentHabi.valorTotal();
-                          custoTotal = personagem.habilidades.calculaTotal();                          
-                        }),
-
-                      }),
-                    ),  
-
-                    // Bonus total da habilidade
-                    personagem.habilidades.listHab[index]["ausente"]
-                    ? const Text("-")
-                    : Text("Valor total ${bonusTotal[index]}")
-                  ],
-                );
-              },
-            ),
-          ),
-          
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: SizedBox(
-              child: Text('Total: ${custoTotal.toString()}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))
-            ),
-          )
-        ]
-      ))
+      ),
     );
   }
 }
