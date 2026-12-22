@@ -116,22 +116,22 @@ SliverGridDelegate gradeCartoes(
   required double alturaItem,
   int colunasCelular = 1,
 }) {
-  if (ehCelular(context)) {
+  // if (ehCelular(context)) {
     // Celulares muito estreitos não comportam dois cartões lado a lado
-    final bool estreito = MediaQuery.sizeOf(context).width < 350;
+    final bool estreito = ehCelular(context);
     return SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: estreito ? 1 : colunasCelular,
+      crossAxisCount: estreito ? 1 : 2,
       mainAxisExtent: alturaItem,
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
     );
-  }
-  return SliverGridDelegateWithMaxCrossAxisExtent(
-    maxCrossAxisExtent: larguraItem,
-    mainAxisExtent: alturaItem,
-    mainAxisSpacing: 12,
-    crossAxisSpacing: 12,
-  );
+  // }
+  // return SliverGridDelegateWithMaxCrossAxisExtent(
+  //   maxCrossAxisExtent: larguraItem,
+  //   mainAxisExtent: alturaItem,
+  //   mainAxisSpacing: 12,
+  //   crossAxisSpacing: 12,
+  // );
 }
 
 /// Espaçamento interno das listas e grades, com espaço no fim para o botão
