@@ -574,6 +574,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
 
   List<Widget> _acoesMenu({bool gaveta = false}) {
     return [
+      ehDesktop(context) ?
       _itemMenu(
         icone: BootstrapIcons.floppy2_fill,
         titulo: 'Salvar / exportar',
@@ -581,12 +582,14 @@ class _ScreenInicialState extends State<ScreenInicial> {
           if (gaveta) Navigator.pop(context);
           _salvarExportar();
         },
-      ),
+      ) : const SizedBox(), // caso seja celular Ocultar
+
       _itemMenu(
         icone: BootstrapIcons.file_arrow_up_fill,
         titulo: 'Upload',
         onTap: _upload,
       ),
+      
       _itemMenu(
         icone: BootstrapIcons.arrow_clockwise,
         titulo: 'Nova ficha',
@@ -800,13 +803,14 @@ class _ScreenInicialState extends State<ScreenInicial> {
                 ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      
+      floatingActionButton: !ehDesktop(context) ? FloatingActionButton(
         tooltip: 'Salvar / exportar ficha',
         child: const Icon(BootstrapIcons.floppy2_fill),
         onPressed: () => showDialog(
             context: context,
             builder: (context) => SavePopUp(fileImg: fileImg)),
-      ),
+      ) : const SizedBox(),
     );
   }
 
