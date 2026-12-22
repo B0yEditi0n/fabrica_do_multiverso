@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:fabrica_do_multiverso/script/printer/tema_ficha.dart';
+import 'popup_seletor_cor.dart';
 import 'printer.dart';
 
 class PopupTemaFicha extends StatefulWidget {
@@ -105,6 +106,18 @@ class _PopupTemaFichaState extends State<PopupTemaFicha> {
         );
       }
     }
+  }
+
+  Future<void> _abreSeletor(String campo) async {
+    final int? cor = await PopupSeletorCor.escolher(
+      context,
+      titulo: TemaFicha.rotulos[campo]!,
+      inicial: tema.toMap()[campo]!,
+    );
+    if (cor == null || !mounted) return;
+    final String hex = TemaFicha.paraHex(cor);
+    campos[campo]!.text = hex;
+    _alteraCor(campo, hex);
   }
 
   Future<void> _aoConfirmar() async {
@@ -213,16 +226,21 @@ class _PopupTemaFichaState extends State<PopupTemaFicha> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: Color(tema.toMap()[campo]!),
-              border: Border.all(color: Colors.grey),
-              borderRadius: BorderRadius.circular(4),
+          IconButton(
+            key: Key('seletorTema_$campo'),
+            tooltip: 'Escolher cor: ${TemaFicha.rotulos[campo]}',
+            onPressed: () => _abreSeletor(campo),
+            icon: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: Color(tema.toMap()[campo]!),
+                border: Border.all(color: Colors.grey),
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 4),
           Expanded(child: Text(TemaFicha.rotulos[campo]!)),
           SizedBox(
             width: 100,
