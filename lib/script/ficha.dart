@@ -12,6 +12,7 @@ import 'package:fabrica_do_multiverso/script/poderes/lib_efeitos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_pacoteEfeitos.dart';
 import 'package:fabrica_do_multiverso/script/poderes/lib_custos.dart';
 import 'package:fabrica_do_multiverso/script/progressao/lib_progressao.dart';
+import 'package:fabrica_do_multiverso/script/condicoes/lib_condicoes.dart';
 
 
 //# Classe de Validação de NP
@@ -1244,6 +1245,8 @@ class Ficha {
   List complicacoes = [];
   // Diário de sessões: XP (PP) e NP ganhos ao fim de cada sessão
   ManipulaProgressao progressao = ManipulaProgressao();
+  // Dano e aflições sofridos em jogo: só na memória, fora do returnObjJson
+  ManipulaCondicoes condicoes = ManipulaCondicoes();
 
   // Menu Ofensiva: ataque desarmado (Força) na Ofensiva do PDF e no limite de NP
   bool incluirDesarmado = true;

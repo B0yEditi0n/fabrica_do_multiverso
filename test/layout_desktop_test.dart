@@ -72,6 +72,7 @@ void main() {
     'Perícias',
     'Complicações',
     'Progressão',
+    'Condições',
   ];
 
   for (final Size tamanho in const [Size(1440, 900), Size(1024, 700)]) {
@@ -102,11 +103,21 @@ void main() {
       expect(find.byTooltip('Open navigation menu'), findsNothing);
       expect(find.text('Visão geral'), findsOneWidget);
 
+      // Em janelas baixas a lista de seções rola dentro do menu fixo
+      final Finder menu = find.byType(ListView).first;
+      final Finder rolagem =
+          find.descendant(of: menu, matching: find.byType(Scrollable)).first;
+      Finder item(String titulo) => find.descendant(
+          of: menu, matching: find.widgetWithText(ListTile, titulo));
+
       for (final String secao in secoes) {
-        await tester.tap(find.widgetWithText(ListTile, secao).first);
+        await tester.scrollUntilVisible(item(secao), 80, scrollable: rolagem);
+        await tester.tap(item(secao));
         await assentar(tester);
         expect(tester.takeException(), isNull, reason: secao);
         // O menu continua visível e a seção não tem botão de voltar
+        await tester.scrollUntilVisible(item('Visão geral'), -80,
+            scrollable: rolagem);
         expect(find.text('Visão geral'), findsOneWidget, reason: secao);
         expect(find.byIcon(Icons.arrow_back), findsNothing, reason: secao);
       }

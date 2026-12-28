@@ -33,6 +33,8 @@ import 'package:fabrica_do_multiverso/screens/complicacoes/ScreenComplicacoes.da
 import 'package:fabrica_do_multiverso/screens/ofensiva/ScreenOfensiva.dart';
 // Screen de Progressão (XP por sessão)
 import 'package:fabrica_do_multiverso/screens/progressao/ScreenProgressao.dart';
+// Screen de Condições (contadores de jogo e síntese da ficha)
+import 'package:fabrica_do_multiverso/screens/condicoes/ScreenCondicoes.dart';
 
 // Compnentes
 import 'package:fabrica_do_multiverso/screens/components/logErros.dart';
@@ -65,6 +67,7 @@ class FabricaHerois extends StatelessWidget {
         '/complicacoes': (context) => const ScreenComplicacoes(),
         '/ofensiva': (context) => const ScreenOfensiva(),
         '/progressao': (context) => const ScreenProgressao(),
+        '/condicoes': (context) => const ScreenCondicoes(),
         '/componentLog': (context) => const LogPopupError(),
       },
     );
@@ -333,7 +336,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
   // com navegação própria (o editor de poderes abre dentro do painel).
 
   // Seções do menu (mesmos ícones do menu do celular)
-  static final List<(String, IconData, Widget Function())> _secoes = [
+  late final List<(String, IconData, Widget Function())> _secoes = [
     ('Habilidades', BootstrapIcons.yin_yang, () => const ScreenHabilidades()),
     ('Defesas', Icons.shield, () => const ScreenDefesas()),
     ('Ofensiva', Symbols.swords, () => const ScreenOfensiva()),
@@ -342,6 +345,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
     ('Perícias', BootstrapIcons.tools, () => const ScreenPericias()),
     ('Complicações', Icons.personal_injury, () => const ScreenComplicacoes()),
     ('Progressão', Icons.trending_up, () => const ScreenProgressao()),
+    ('Condições', Icons.monitor_heart, () => ScreenCondicoes(imagem: fileImg)),
   ];
 
   int _secao = 0; // 0 = Visão geral; i = _secoes[i - 1]

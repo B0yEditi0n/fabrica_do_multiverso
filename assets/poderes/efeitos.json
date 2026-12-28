@@ -913,7 +913,112 @@
         "duracao": 0,
         "ofensivo": false,
         "desc": false,
-        "class": "EfeitoCompra"
+        "class": "EfeitoCompra",
+        "unico": false,
+        "opt": [
+            {
+                "ID": "OP01",
+                "desc": "Adaptação ao Ambiente",
+                "valor": 1,
+                "espec": true
+            },
+            {
+                "ID": "OP02",
+                "desc": "Andar na Água",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP03",
+                "desc": "Andar na Água 2",
+                "valor": 2,
+                "espec": false
+            },
+            {
+                "ID": "OP04",
+                "desc": "Balançar-se",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP05",
+                "desc": "Deslizar",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP06",
+                "desc": "Escalar Paredes",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP07",
+                "desc": "Escalar Paredes 2",
+                "valor": 2,
+                "espec": false
+            },
+            {
+                "ID": "OP08",
+                "desc": "Estabilidade",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP09",
+                "desc": "Permear",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP17",
+                "desc": "Queda Segura",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP10",
+                "desc": "Sem Rastros",
+                "valor": 1,
+                "espec": false
+            },
+            {
+                "ID": "OP11",
+                "desc": "Viagem Dimensional",
+                "valor": 1,
+                "espec": true
+            },
+            {
+                "ID": "OP12",
+                "desc": "Viagem Dimensional (Grupo Relacionado)",
+                "valor": 2,
+                "espec": true
+            },
+            {
+                "ID": "OP13",
+                "desc": "Viagem Dimensional (Qualquer dimensão)",
+                "valor": 3,
+                "espec": false
+            },
+            {
+                "ID": "OP14",
+                "desc": "Viagem Temporal",
+                "valor": 1,
+                "espec": true
+            },
+            {
+                "ID": "OP15",
+                "desc": "Viagem Temporal (Qualquer ponto passado ou futuro)",
+                "valor": 2,
+                "espec": false
+            },
+            {
+                "ID": "OP16",
+                "desc": "Viagem Temporal (Qualquer ponto)",
+                "valor": 3,
+                "espec": false
+            }
+        ]
     },
     {
         "e_id": "E028",
@@ -1225,9 +1330,9 @@
                 "espec": false
             },
             {
-                "ID": "OP33",
+                "ID": "OP34",
                 "desc": "Visão no Escuro",
-                "valor": 1,
+                "valor": 2,
                 "espec": false
             }           
             

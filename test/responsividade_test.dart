@@ -108,6 +108,7 @@ void main() {
       '/complicacoes',
       '/ofensiva',
       '/progressao',
+      '/condicoes',
     ]) {
       testWidgets('$rota cabe em $rotulo', (tester) async {
         await usarTela(tester, tamanho);
