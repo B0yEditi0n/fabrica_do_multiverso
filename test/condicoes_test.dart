@@ -26,6 +26,17 @@ Future<void> tocar(WidgetTester tester, Finder alvo) async {
   await tester.pumpAndSettle();
 }
 
+/// Escolhe a condição de um grau na lista do popup de aflição.
+Future<void> escolher(WidgetTester tester, int grau, String nome) async {
+  await tocar(tester, find.byKey(Key('aflicaoCondicao$grau')));
+  final Finder item = find.text(nome).hitTestable();
+  await tester.scrollUntilVisible(item, 100,
+      scrollable: find.byType(Scrollable).last);
+  await tester.pumpAndSettle();
+  await tester.tap(item);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -51,6 +62,31 @@ void main() {
     expect(a.condicaoAtual, 'Atordoado');
     a.grau = 0;
     expect(a.condicaoAtual, 'Tonto');
+  });
+
+  test('Vulnerável reduz à metade e Indefeso zera as defesas ativas', () {
+    ManipulaCondicoes c = ManipulaCondicoes();
+    void sofrer(String nome) =>
+        c.aflicoes.add(AflicaoSofrida(condicoes: [nome]));
+
+    for (String nome in ['Imóvel', 'Incapacitado', 'Prejudicado']) {
+      sofrer(nome);
+    }
+    expect(c.defesaAtivaAtual(7), 7);
+    sofrer('Vulnerável');
+    expect(c.defesaAtivaAtual(7), 4);
+    expect(c.defesaAtivaAtual(-2), -2);
+    sofrer('Indefeso');
+    sofrer('Cego');
+    expect(c.defesaAtivaAtual(7), 0);
+    c.limpar();
+    expect(c.defesaAtivaAtual(7), 7);
+  });
+
+  test('catálogo de condições não repete nomes', () {
+    List<String> nomes = [for (Condicao c in Condicao.todas) c.nome];
+    expect(nomes.length, 28);
+    expect(nomes.toSet().length, nomes.length);
   });
 
   test('condições não entram no JSON da ficha', () {
@@ -86,10 +122,8 @@ void main() {
     await tocar(tester, find.byTooltip('Adicionar aflição'));
     expect(tester.takeException(), isNull);
     await tester.enterText(find.byKey(const Key('aflicaoNome')), 'Veneno');
-    await tester.enterText(
-        find.byKey(const Key('aflicaoCondicao1')), 'Fatigado');
-    await tester.enterText(
-        find.byKey(const Key('aflicaoCondicao2')), 'Exausto');
+    await escolher(tester, 1, 'Fatigado');
+    await escolher(tester, 2, 'Exausto');
     await tester.tap(find.text('Adicionar'));
     await tester.pumpAndSettle();
     expect(find.text('Fatigado'), findsOneWidget);
@@ -101,6 +135,59 @@ void main() {
     await tocar(tester, find.byTooltip('Remover Veneno'));
     expect(personagem.condicoes.aflicoes, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('condição escolhida altera Esquiva e Aparar na síntese',
+      (tester) async {
+    personagem.habilidades.getItem("AGI")["valor"] = 5;
+    personagem.habilidades.getItem("LUT")["valor"] = 8;
+    personagem.habilidades.getItem("PRO")["valor"] = 9;
+    await abrir(tester);
+
+    await tocar(tester, find.byTooltip('Adicionar aflição'));
+    await escolher(tester, 1, 'Vulnerável');
+    await escolher(tester, 2, 'Indefeso');
+    await tester.tap(find.text('Adicionar'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 (de 5)'), findsOneWidget);
+    expect(find.text('4 (de 8)'), findsOneWidget);
+
+    await tocar(tester, find.byTooltip('Aumentar grau de Aflição'));
+    expect(find.text('0 (de 5)'), findsOneWidget);
+    expect(find.text('0 (de 8)'), findsOneWidget);
+    // Vontade não é defesa ativa
+    expect(find.textContaining('(de 9)'), findsNothing);
+
+    await tocar(tester, find.byTooltip('Remover Aflição'));
+    expect(find.textContaining('(de '), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Prejudicado abre um campo para descrever', (tester) async {
+    await abrir(tester, tela: const Size(320, 568));
+    await tocar(tester, find.byTooltip('Adicionar aflição'));
+    final Finder campo = find.byKey(const Key('aflicaoDescricao1'));
+    expect(campo, findsNothing);
+
+    await escolher(tester, 1, 'Prejudicado');
+    await tester.enterText(campo, 'poder');
+    await escolher(tester, 2, 'Imóvel');
+    expect(find.byKey(const Key('aflicaoDescricao2')), findsNothing);
+    await tester.tap(find.text('Adicionar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prejudicado: poder'), findsOneWidget);
+
+    await tocar(tester, find.byTooltip('Aumentar grau de Aflição'));
+    expect(find.text('Imóvel'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('descrição só aparece nas condições que a aceitam', () {
+    AflicaoSofrida a = AflicaoSofrida(
+        condicoes: ['Prejudicado', 'Imóvel'], descricoes: [' ', 'sobra']);
+    expect(a.textoAtual, 'Prejudicado');
+    a.grau = 2;
+    expect(a.textoAtual, 'Imóvel');
   });
 
   testWidgets('síntese mostra só perícias compradas, no layout largo',

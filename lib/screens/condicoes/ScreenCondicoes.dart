@@ -147,6 +147,7 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
 
   Widget _aflicao(AflicaoSofrida a) {
     final String nome = a.nome.isEmpty ? 'Aflição' : a.nome;
+    final Condicao? condicao = Condicao.porNome(a.condicaoAtual);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -160,10 +161,11 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.w700)),
                 if (a.condicaoAtual.isNotEmpty)
-                  Text(a.condicaoAtual,
+                  Text(a.textoAtual,
                       style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
                           fontWeight: FontWeight.w600)),
+                if (condicao != null) Text(condicao.resumo),
               ],
             ),
           ),
@@ -258,12 +260,16 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
     final Defesa d = (ehResistencia ? Resistencia() : Defesa()).init(mapa);
     if (d.imune) return _valor(d.nome, 'Imune');
     final int total = d.bonusTotal();
-    if (!ehResistencia || _cond.ferimentos == 0) {
-      return _valor(d.nome, '$total');
-    }
-    // Resistência reduzida pelos ferimentos, com o valor cheio ao lado
-    return _valor(d.nome, '${_cond.resistenciaAtual(total)} (de $total)',
-        alerta: true);
+    // Ferimentos reduzem a Resistência; Vulnerável e Indefeso, as defesas
+    // ativas (Esquiva e Aparar). Fortitude e Vontade não mudam.
+    final int atual = switch (mapa["id"]) {
+      "D004" => _cond.resistenciaAtual(total),
+      "D001" || "D002" => _cond.defesaAtivaAtual(total),
+      _ => total,
+    };
+    if (atual == total) return _valor(d.nome, '$total');
+    // Valor reduzido, com o valor cheio ao lado
+    return _valor(d.nome, '$atual (de $total)', alerta: true);
   }
 
   Widget _linhaHabilidade(Map mapa) {
@@ -369,14 +375,16 @@ class PopUpAflicao extends StatefulWidget {
 
 class _PopUpAflicaoState extends State<PopUpAflicao> {
   final TextEditingController _nome = TextEditingController();
-  final List<TextEditingController> _condicoes = List.generate(
+  // Condição escolhida para cada grau ('' = nenhuma)
+  final List<String> _condicoes = List.filled(AflicaoSofrida.grauMaximo, '');
+  final List<TextEditingController> _descricoes = List.generate(
       AflicaoSofrida.grauMaximo, (_) => TextEditingController());
   int _grau = 1;
 
   @override
   void dispose() {
     _nome.dispose();
-    for (TextEditingController c in _condicoes) {
+    for (TextEditingController c in _descricoes) {
       c.dispose();
     }
     super.dispose();
@@ -408,12 +416,31 @@ class _PopUpAflicaoState extends State<PopUpAflicao> {
             ),
             for (int i = 0; i < _condicoes.length; i++) ...[
               const SizedBox(height: 16),
-              TextField(
+              DropdownButtonFormField<String>(
                 key: Key('aflicaoCondicao${i + 1}'),
-                controller: _condicoes[i],
+                initialValue: _condicoes[i],
+                isExpanded: true,
+                menuMaxHeight: 400,
                 decoration:
                     InputDecoration(labelText: 'Condição do ${i + 1}º grau'),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('Nenhuma')),
+                  for (Condicao c in Condicao.todas)
+                    DropdownMenuItem(value: c.nome, child: Text(c.nome)),
+                ],
+                onChanged: (v) => setState(() => _condicoes[i] = v ?? ''),
               ),
+              if (Condicao.comDescricao.contains(_condicoes[i])) ...[
+                const SizedBox(height: 16),
+                TextField(
+                  key: Key('aflicaoDescricao${i + 1}'),
+                  controller: _descricoes[i],
+                  decoration: InputDecoration(
+                    labelText: '${_condicoes[i]} em quê?',
+                    hintText: 'Ex.: ataque, Percepção, um poder',
+                  ),
+                ),
+              ],
             ],
           ],
         ),
@@ -429,7 +456,8 @@ class _PopUpAflicaoState extends State<PopUpAflicao> {
           onPressed: () => Navigator.of(context).pop(AflicaoSofrida(
             nome: _nome.text.trim(),
             grau: _grau,
-            condicoes: [for (TextEditingController c in _condicoes) c.text],
+            condicoes: _condicoes,
+            descricoes: [for (TextEditingController c in _descricoes) c.text],
           )),
         ),
       ],
