@@ -669,19 +669,36 @@
                 "ID": "OP23",
                 "desc": "efeitos resistidos por Fortitude",
                 "valor": 30,
-                "espec": false
+                "espec": false,
+                "defesa": "D003"
             },
             {
                 "ID": "OP24",
                 "desc": "efeitos resistidos por Vontade",
                 "valor": 30,
-                "espec": false
+                "espec": false,
+                "defesa": "D005"
             },
             {
                 "ID": "OP25",
                 "desc": "efeitos resistidos por Resistência",
                 "valor": 80,
-                "espec": false
+                "espec": false,
+                "defesa": "D004"
+            },
+            {
+                "ID": "OP26",
+                "desc": "ataques visando Esquiva",
+                "valor": 15,
+                "espec": false,
+                "defesa": "D001"
+            },
+            {
+                "ID": "OP27",
+                "desc": "ataques visando Aparar",
+                "valor": 15,
+                "espec": false,
+                "defesa": "D002"
             }
         ],
         "class": "EfeitoCompra"

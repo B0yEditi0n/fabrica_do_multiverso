@@ -50,6 +50,24 @@ class Download{
 
         // Libera a URL
         html.Url.revokeObjectUrl(url);
+      }else if(Platform.isAndroid){
+        //
+        // Salvar no Android: o plugin exige os bytes e ele mesmo grava o
+        // arquivo. O retorno não é um caminho gravável por File.
+        //
+
+        // Remove caracteres inválidos em nomes de arquivo
+        final String nome = personagem.nomePersonagem
+          .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
+          .trim();
+
+        await FilePicker.platform.saveFile(
+          type: FileType.custom,
+          allowedExtensions: ["zip"],
+          dialogTitle: "Salvar Aquivo de Heroi",
+          fileName: "${nome.isEmpty ? 'ficha' : nome} NP ${personagem.npAtual}.zip",
+          bytes: Uint8List.fromList(listzipData),
+        );
       }else{
         //
         // Salvar em Platafromas Normais

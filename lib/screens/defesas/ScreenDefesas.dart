@@ -83,6 +83,7 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
     if (listDefesa[index]["id"] == "D004") defesa = Resistencia();
     defesa.init(listDefesa[index]);
     final bool resistencia = listDefesa[index]["id"] == "D004";
+    final bool imune = listDefesa[index]["imune"];
     final ColorScheme cores = Theme.of(context).colorScheme;
 
     return Card(
@@ -105,8 +106,9 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
               ],
             ),
             const SizedBox(height: 8),
-            // Resistência não tem campo: não pode ser comprada
-            resistencia
+            // Resistência não tem campo (não pode ser comprada), exceto
+            // quando imune, para exibir a imunidade
+            resistencia && !imune
                 ? SizedBox(
                     height: 48,
                     child: Center(
@@ -123,16 +125,18 @@ class _ScreenDefesasState extends State<ScreenDefesas> {
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.digitsOnly
                       ],
-                      enabled: !listDefesa[index]["imune"],
+                      enabled: !imune,
                       textAlign: TextAlign.center,
                       onChanged: (value) => _alterarValor(index, value),
                     ),
                   ),
-            const SizedBox(height: 8),
-            Text(
-              "Total ${defesa.bonusTotal()}",
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
+            if (!imune) ...[
+              const SizedBox(height: 8),
+              Text(
+                "Total ${defesa.bonusTotal()}",
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+            ],
           ],
         ),
       ),

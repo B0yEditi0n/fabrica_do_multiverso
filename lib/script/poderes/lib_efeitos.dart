@@ -1,5 +1,6 @@
 import 'package:fabrica_do_multiverso/script/ficha.dart';
 import 'package:fabrica_do_multiverso/script/habilidades/lib_habilidades.dart';
+import 'package:fabrica_do_multiverso/script/defesas/lib_defesas.dart';
 import 'package:flutter/services.dart'; 
 import 'dart:convert';
 import 'package:uuid/uuid.dart';
@@ -620,7 +621,7 @@ class EfeitoEscolha extends Efeito{
 
     opt.add(option);
     // Atualiza Grad
-      optsetCusto();
+    optsetCusto();
     
   }
 
@@ -675,6 +676,32 @@ class EfeitoEscolha extends Efeito{
 }
 
 class EfeitoCompra extends EfeitoEscolha{
+  /* Caso seja imunidade */
+  @override
+  void addOpt(Map option){
+    super.addOpt(option);
+    if(_idEfeito == "E020"){
+      /* considerar imunidades de defesas */
+      if(option["defesa"] != null){
+        Map defesa = personagem.defesas.listaDefesas.firstWhere((d) => d["id"] == option["defesa"]);
+        defesa["imune"] = true;
+        
+      }
+    }
+  }
+  @override
+  void rmOpt(id){
+    Map option = opt.firstWhere((o) => o["ID"] == id);
+    if(_idEfeito == "E020"){
+      /* considerar imunidades de defesas */
+      if(option["defesa"] != null){
+        Map defesa = personagem.defesas.listaDefesas.firstWhere((d) => d["id"] == option["defesa"]);
+        defesa["imune"] = false;
+      }
+    }
+    super.rmOpt(id);
+  }
+
   /* Efeito de Escolha Define a Graduação e o custo é fixo */
   @override
   void carregaMapa(Map objPoder){

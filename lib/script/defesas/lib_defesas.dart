@@ -61,7 +61,10 @@ class Defesa{
     // Instacia para recuperar valor total da habilidade
     Habilidade currnetHabilidade = Habilidade();
     currnetHabilidade.initObject(habi);
-    bonusTotal += currnetHabilidade.valorTotal();
+    if(!currnetHabilidade.ausente){ // Caso não seja ausente
+      bonusTotal += currnetHabilidade.valorTotal();
+    }
+    
 
     return _valor + bonusTotal;
   }
