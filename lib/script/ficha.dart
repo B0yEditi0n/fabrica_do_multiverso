@@ -1266,6 +1266,7 @@ class Ficha {
     await pericias.init();
     await Efeito.carregarCatalogo();
     await Vantagem.carregarCatalogo();
+    await Condicao.carregarCatalogo();
 
     return 1;
   }
@@ -1330,6 +1331,7 @@ class Ficha {
   Future<int> reInit(Map jsonReInit) async {
     await Efeito.carregarCatalogo();
     await Vantagem.carregarCatalogo();
+    await Condicao.carregarCatalogo();
     nomePersonagem = jsonReInit["pesonagem"]["nome"];
     np = jsonReInit["pesonagem"]["np"];
 

@@ -1,0 +1,194 @@
+[
+    {
+        "ID": "C001",
+        "nome": "Fatigado",
+        "desc": false,
+        "afeta": [],
+        "grau": [1],
+        "sobrepoem": ["C011"],
+        "espec": "Impedido. Recupera-se com uma hora de descanso."
+    },
+    {
+        "ID": "C002",
+        "nome": "Impedido",
+        "desc": false,
+        "afeta": [],
+        "grau": [1],
+        "sobrepoem": ["C012", "C011", "C018"],
+        "espec": "Metade do deslocamento (-1 graduação)."
+    },
+    {
+        "ID": "C003",
+        "nome": "Prejudicado",
+        "desc": true,
+        "afeta": [],
+        "grau": [1],
+        "sobrepoem": ["C010", "C011"],
+        "espec": "-2 nos testes."
+    },
+    {
+        "ID": "C004",
+        "nome": "Tonto",
+        "desc": false,
+        "afeta": [],
+        "grau": [1],
+        "sobrepoem": ["C007", "C014", "C017"],
+        "espec": "Só ações livres e uma ação padrão por turno."
+    },
+    {
+        "ID": "C005",
+        "nome": "Transe",
+        "desc": false,
+        "afeta": [],
+        "grau": [1],
+        "sobrepoem": [],
+        "espec": "Atordoado, atento só ao efeito. Uma ameaça óbvia quebra o transe."
+    },
+    {
+        "ID": "C006",
+        "nome": "Vulnerável",
+        "desc": false,
+        "afeta": [
+            {"classe": "Defesa", "ID": "D001", "efeito": "metade"},
+            {"classe": "Defesa", "ID": "D002", "efeito": "metade"}
+        ],
+        "grau": [1],
+        "sobrepoem": ["C013", "C014", "C018"],
+        "espec": "Esquiva e Aparar pela metade."
+    },
+    {
+        "ID": "C007",
+        "nome": "Atordoado",
+        "desc": false,
+        "afeta": [],
+        "grau": [2],
+        "sobrepoem": ["C014", "C017"],
+        "espec": "Não pode realizar nenhuma ação."
+    },
+    {
+        "ID": "C008",
+        "nome": "Caído",
+        "desc": false,
+        "afeta": [],
+        "grau": [2],
+        "sobrepoem": [],
+        "espec": "Impedido; -5 nos ataques corpo a corpo. Quem o ataca tem +5 de perto e -5 à distância."
+    },
+    {
+        "ID": "C009",
+        "nome": "Compelido",
+        "desc": false,
+        "afeta": [],
+        "grau": [2],
+        "sobrepoem": ["C015"],
+        "espec": "Só ações livres e uma ação padrão por turno, escolhida por outro."
+    },
+    {
+        "ID": "C010",
+        "nome": "Desabilitado",
+        "desc": true,
+        "afeta": [],
+        "grau": [2],
+        "sobrepoem": [],
+        "espec": "-5 nos testes."
+    },
+    {
+        "ID": "C011",
+        "nome": "Exausto",
+        "desc": false,
+        "afeta": [],
+        "grau": [2],
+        "sobrepoem": [],
+        "espec": "Prejudicado e Impedido."
+    },
+    {
+        "ID": "C012",
+        "nome": "Imóvel",
+        "desc": false,
+        "afeta": [],
+        "grau": [2],
+        "sobrepoem": ["C018"],
+        "espec": "Não pode sair do lugar, mas pode agir."
+    },
+    {
+        "ID": "C013",
+        "nome": "Indefeso",
+        "desc": false,
+        "afeta": [
+            {"classe": "Defesa", "ID": "D001", "efeito": "zero"},
+            {"classe": "Defesa", "ID": "D002", "efeito": "zero"}
+        ],
+        "grau": [2],
+        "sobrepoem": ["C014", "C018"],
+        "espec": "Esquiva e Aparar em 0. Acertos em testes normais são críticos."
+    },
+    {
+        "ID": "C014",
+        "nome": "Adormecido",
+        "desc": false,
+        "afeta": [
+            {"classe": "Defesa", "ID": "D001", "efeito": "zero"},
+            {"classe": "Defesa", "ID": "D002", "efeito": "zero"}
+        ],
+        "grau": [3],
+        "sobrepoem": [],
+        "espec": "Indefeso, Atordoado e Desatento."
+    },
+    {
+        "ID": "C015",
+        "nome": "Controlado",
+        "desc": false,
+        "afeta": [],
+        "grau": [3],
+        "sobrepoem": [],
+        "espec": "Outro personagem decide todas as suas ações."
+    },
+    {
+        "ID": "C016",
+        "nome": "Desatento",
+        "desc": false,
+        "afeta": [],
+        "grau": [3],
+        "sobrepoem": ["C014", "C017"],
+        "espec": "Não percebe o ambiente: sem testes de Percepção ou de interação."
+    },
+    {
+        "ID": "C017",
+        "nome": "Incapacitado",
+        "desc": false,
+        "afeta": [],
+        "grau": [3],
+        "sobrepoem": [],
+        "espec": "Indefeso, Atordoado e Desatento."
+    },
+    {
+        "ID": "C018",
+        "nome": "Paralisado",
+        "desc": false,
+        "afeta": [
+            {"classe": "Defesa", "ID": "D001", "efeito": "zero"},
+            {"classe": "Defesa", "ID": "D002", "efeito": "zero"}
+        ],
+        "grau": [3],
+        "sobrepoem": [],
+        "espec": "Indefeso, Imóvel e só pode agir mentalmente."
+    },
+    {
+        "ID": "C019",
+        "nome": "Transformado",
+        "desc": true,
+        "afeta": [],
+        "grau": [3],
+        "sobrepoem": [],
+        "espec": "Características alteradas por um efeito."
+    },
+    {
+        "ID": "C020",
+        "nome": "Moribundo",
+        "desc": false,
+        "afeta": [],
+        "grau": [],
+        "sobrepoem": [],
+        "espec": "Incapacitado e à beira da morte: Fortitude CD 15 a cada rodada."
+    }
+]

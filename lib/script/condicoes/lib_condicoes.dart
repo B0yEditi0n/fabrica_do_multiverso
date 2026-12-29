@@ -5,117 +5,87 @@
   NÃO entram em Ficha.returnObjJson() (nem no aparelho, nem no zip).
 
   Dano (M&M 3e): cada ferimento dá -1 cumulativo na Resistência. Tonto,
-  Abatido e Incapacitado são marcados à mão, conforme a falha no teste.
+  Abatido, Incapacitado e Moribundo são marcados à mão, conforme a falha no
+  teste, e não alteram a síntese.
 
-  Aflição: a condição de cada grau vem do catálogo Condicao.todas. Só as que
-  mexem nas defesas ativas (Esquiva e Aparar) alteram a síntese da ficha.
+  Aflição: as condições vêm de assets/condicoes.json. Campos de cada item:
+    ID         identificador (C001...)
+    nome       texto do botão
+    desc       true abre um campo livre (ex.: "Prejudicado: poder"); só texto
+    afeta      alvos na ficha: classe, ID do alvo e efeito (metade ou zero).
+               Por enquanto só a classe Defesa é aplicada
+    grau       graus em que aparece no popup; vazio = não é de aflição
+    sobrepoem  IDs das condições que sobrepõem esta: com uma delas ativa,
+               esta deixa de valer
+    espec      descrição
 */
 
-/// O que a condição faz com as defesas ativas, da mais leve à mais grave.
-enum EfeitoDefesa { nenhum, metade, zero }
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
 
 class Condicao {
-  final String nome;
-  final String resumo;
-  final EfeitoDefesa defesa;
+  static const int grauMaximo = 3;
 
-  const Condicao(this.nome, this.resumo, [this.defesa = EfeitoDefesa.nenhum]);
+  late final String id;
+  late final String nome;
+  late final bool desc;
+  late final List<Map> afeta;
+  late final List<int> grau;
+  late final List<String> sobrepoem;
+  late final String espec;
 
-  /// Condições que abrem um campo livre para dizer a que se aplicam
-  /// (ex.: "Prejudicado: poder"). É só texto: não altera a ficha.
-  static const Set<String> comDescricao = {'Prejudicado'};
+  Condicao.fromJson(Map obj) {
+    id = obj["ID"];
+    nome = obj["nome"];
+    desc = obj["desc"] == true;
+    afeta = List<Map>.from(obj["afeta"] ?? []);
+    grau = List<int>.from(obj["grau"] ?? []);
+    sobrepoem = List<String>.from(obj["sobrepoem"] ?? []);
+    espec = obj["espec"];
+  }
 
-  /// Condições básicas e combinadas do M&M 3e, em ordem alfabética.
-  /// "Normal" fica de fora: equivale a não ter condição.
-  /// Prejudicado, Desabilitado e as combinadas com elas ainda não aplicam a
-  /// penalidade de testes na síntese. Incapacitado e Moribundo também não a
-  /// alteram, embora incluam Indefeso na regra.
-  static const List<Condicao> todas = [
-    Condicao('Abatido', 'Tonto e Impedido.'),
-    Condicao('Adormecido', 'Indefeso, Atordoado e Desatento.',
-        EfeitoDefesa.zero),
-    Condicao('Amarrado', 'Indefeso, Imóvel e Prejudicado.', EfeitoDefesa.zero),
-    Condicao('Atordoado', 'Não pode realizar nenhuma ação.'),
-    Condicao('Caído',
-        'Impedido; -5 nos ataques corpo a corpo. Quem o ataca tem +5 de perto e -5 à distância.'),
-    Condicao('Cego', 'Impedido, Vulnerável e Desatento para a visão.',
-        EfeitoDefesa.metade),
-    Condicao('Compelido',
-        'Só ações livres e uma ação padrão por turno, escolhida por outro.'),
-    Condicao('Controlado', 'Outro personagem decide todas as suas ações.'),
-    Condicao('Debilitado', 'Uma ou mais habilidades abaixo de -5.'),
-    Condicao('Desabilitado', '-5 nos testes.'),
-    Condicao('Desatento',
-        'Não percebe o ambiente: sem testes de Percepção ou de interação.'),
-    Condicao('Enfraquecido', 'Perdeu pontos de uma característica.'),
-    Condicao('Exausto', 'Prejudicado e Impedido.'),
-    Condicao('Fatigado', 'Impedido. Recupera-se com uma hora de descanso.'),
-    Condicao('Imóvel', 'Não pode sair do lugar, mas pode agir.'),
-    Condicao('Impedido', 'Metade do deslocamento (-1 graduação).'),
-    Condicao('Incapacitado', 'Indefeso, Atordoado e Desatento.'),
-    Condicao('Indefeso',
-        'Esquiva e Aparar em 0. Acertos em testes normais são críticos.',
-        EfeitoDefesa.zero),
-    Condicao('Moribundo',
-        'Incapacitado e à beira da morte: Fortitude CD 15 a cada rodada.'),
-    Condicao('Paralisado', 'Indefeso, Imóvel e só pode agir mentalmente.',
-        EfeitoDefesa.zero),
-    Condicao('Prejudicado', '-2 nos testes.'),
-    Condicao('Restrito', 'Impedido (ou Imóvel, se preso a algo) e Vulnerável.',
-        EfeitoDefesa.metade),
-    Condicao('Surdo', 'Não ouve; pode ser surpreendido.'),
-    Condicao('Surpreso', 'Atordoado e Vulnerável.', EfeitoDefesa.metade),
-    Condicao('Tonto', 'Só ações livres e uma ação padrão por turno.'),
-    Condicao('Transe',
-        'Atordoado, atento só ao efeito. Uma ameaça óbvia quebra o transe.'),
-    Condicao('Transformado', 'Características alteradas por um efeito.'),
-    Condicao('Vulnerável', 'Esquiva e Aparar pela metade.',
-        EfeitoDefesa.metade),
-  ];
+  //; Catálogo de condições (assets/condicoes.json)
+  static List<Condicao> catalogo = [];
 
-  static Condicao? porNome(String nome) {
-    for (Condicao c in todas) {
-      if (c.nome == nome) return c;
+  static Future<void> carregarCatalogo() async {
+    if (catalogo.isNotEmpty) return;
+    final List lista =
+        jsonDecode(await rootBundle.loadString('assets/condicoes.json'));
+    catalogo = [for (Map obj in lista) Condicao.fromJson(obj)];
+  }
+
+  static Condicao? porId(String id) {
+    for (Condicao c in catalogo) {
+      if (c.id == id) return c;
     }
     return null;
   }
+
+  static List<Condicao> doGrau(int grau) =>
+      catalogo.where((c) => c.grau.contains(grau)).toList();
 }
 
 class AflicaoSofrida {
-  static const int grauMaximo = 3;
-
   String nome;
-  int _grau = 1;
-  // Condição de cada grau (1º, 2º e 3º); vazia se não informada
-  final List<String> condicoes;
-  // Texto livre de cada grau, usado pelas condições de Condicao.comDescricao
-  final List<String> descricoes;
+  // IDs das condições selecionadas: todas estão sendo sofridas
+  final Set<String> condicoes;
+  // Texto livre por ID, para as condições com "desc"
+  final Map<String, String> descricoes;
 
   AflicaoSofrida(
       {this.nome = '',
-      int grau = 1,
-      List<String>? condicoes,
-      List<String>? descricoes})
-      : condicoes = _porGrau(condicoes),
-        descricoes = _porGrau(descricoes) {
-    this.grau = grau;
-  }
+      this.condicoes = const {},
+      this.descricoes = const {}});
 
-  static List<String> _porGrau(List<String>? textos) => List.generate(
-      grauMaximo, (i) => i < (textos?.length ?? 0) ? textos![i].trim() : '');
+  /// Condições sofridas, na ordem do catálogo.
+  List<Condicao> get ativas =>
+      Condicao.catalogo.where((c) => condicoes.contains(c.id)).toList();
 
-  int get grau => _grau;
-  set grau(int valor) => _grau = valor.clamp(1, grauMaximo);
-
-  /// Condição em vigor no grau atual ('' se não informada).
-  String get condicaoAtual => condicoes[_grau - 1];
-
-  /// Condição em vigor para exibir, com a descrição se houver.
-  String get textoAtual {
-    final String descricao = descricoes[_grau - 1];
-    return descricao.isEmpty || !Condicao.comDescricao.contains(condicaoAtual)
-        ? condicaoAtual
-        : '$condicaoAtual: $descricao';
+  /// Nome da condição, com a descrição se houver.
+  String texto(Condicao c) {
+    final String descricao = c.desc ? (descricoes[c.id] ?? '').trim() : '';
+    return descricao.isEmpty ? c.nome : '${c.nome}: $descricao';
   }
 }
 
@@ -124,43 +94,45 @@ class ManipulaCondicoes {
   bool tonto = false;
   bool abatido = false;
   bool incapacitado = false;
+  bool moribundo = false;
   final List<AflicaoSofrida> aflicoes = [];
 
   int get ferimentos => _ferimentos;
   set ferimentos(int valor) => _ferimentos = valor < 0 ? 0 : valor;
 
-  bool get temDano => _ferimentos > 0 || tonto || abatido || incapacitado;
+  bool get temDano =>
+      _ferimentos > 0 || tonto || abatido || incapacitado || moribundo;
   bool get vazio => !temDano && aflicoes.isEmpty;
 
   /// Resistência com a penalidade dos ferimentos (-1 cada).
   int resistenciaAtual(int resistencia) => resistencia - _ferimentos;
 
-  /// Efeito mais grave entre as aflições em vigor (Indefeso substitui
-  /// Vulnerável; não se somam).
-  EfeitoDefesa get efeitoDefesa {
-    EfeitoDefesa pior = EfeitoDefesa.nenhum;
-    for (AflicaoSofrida a in aflicoes) {
-      EfeitoDefesa e =
-          Condicao.porNome(a.condicaoAtual)?.defesa ?? EfeitoDefesa.nenhum;
-      if (e.index > pior.index) pior = e;
-    }
-    return pior;
-  }
+  /// Condição que não vale porque outra ativa, de qualquer aflição, a
+  /// sobrepõe.
+  bool sobreposta(Condicao condicao) => aflicoes.any(
+      (a) => a.ativas.any((c) => condicao.sobrepoem.contains(c.id)));
 
-  /// Esquiva ou Aparar com as condições em vigor. A metade arredonda para
-  /// cima; um total já zerado ou negativo não melhora.
-  int defesaAtivaAtual(int total) {
+  /// Defesa [id] com as condições em vigor. Vale o efeito mais grave (não se
+  /// somam). A metade arredonda para cima; um total já zerado ou negativo não
+  /// melhora.
+  int defesaAtual(String id, int total) {
     if (total <= 0) return total;
-    return switch (efeitoDefesa) {
-      EfeitoDefesa.nenhum => total,
-      EfeitoDefesa.metade => (total + 1) ~/ 2,
-      EfeitoDefesa.zero => 0,
+    final Set efeitos = {
+      for (AflicaoSofrida a in aflicoes)
+        for (Condicao c in a.ativas)
+          if (!sobreposta(c))
+            for (Map alvo in c.afeta)
+              if (alvo["classe"] == "Defesa" && alvo["ID"] == id)
+                alvo["efeito"],
     };
+    if (efeitos.contains("zero")) return 0;
+    if (efeitos.contains("metade")) return (total + 1) ~/ 2;
+    return total;
   }
 
   void limparDano() {
     _ferimentos = 0;
-    tonto = abatido = incapacitado = false;
+    tonto = abatido = incapacitado = moribundo = false;
   }
 
   void limpar() {

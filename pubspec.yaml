@@ -104,6 +104,7 @@ flutter:
       - assets/defesas.json
       - assets/pericias.json
       - assets/vantagens.json
+      - assets/condicoes.json
       - assets/links_ajuda.json
         
   #   - images/a_dot_burr.jpeg

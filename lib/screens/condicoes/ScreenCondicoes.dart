@@ -34,6 +34,14 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
     setState(() => _cond.aflicoes.add(nova));
   }
 
+  Future<void> _editarAflicao(AflicaoSofrida atual) async {
+    AflicaoSofrida? nova = await abrirPopup<AflicaoSofrida>(
+        context, PopUpAflicao(aflicao: atual));
+    if (nova == null || !mounted) return;
+    final int i = _cond.aflicoes.indexOf(atual);
+    if (i >= 0) setState(() => _cond.aflicoes[i] = nova);
+  }
+
   Widget _cartao(String titulo, List<Widget> filhos, {Widget? acao}) {
     return Card(
       child: Padding(
@@ -65,7 +73,6 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
     required VoidCallback? menos,
     required VoidCallback? mais,
     Key? chave,
-    double tamanho = 40,
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -81,7 +88,7 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
               key: chave,
               textAlign: TextAlign.center,
               style:
-                  TextStyle(fontSize: tamanho, fontWeight: FontWeight.w800)),
+                  const TextStyle(fontSize: 40, fontWeight: FontWeight.w800)),
         ),
         IconButton.filledTonal(
           tooltip: dicaMais,
@@ -94,9 +101,12 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
 
   //# Contadores
 
-  Widget _marcacao(String rotulo, bool valor, ValueChanged<bool> aoMudar) {
+  /// [id]: condição do catálogo cuja descrição aparece como dica.
+  Widget _marcacao(String rotulo, bool valor, ValueChanged<bool> aoMudar,
+      {String id = ''}) {
     return FilterChip(
       label: Text(rotulo),
+      tooltip: Condicao.porId(id)?.espec,
       selected: valor,
       selectedColor: Theme.of(context).colorScheme.errorContainer,
       onSelected: (v) => setState(() => aoMudar(v)),
@@ -128,10 +138,15 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
           spacing: 8,
           runSpacing: 4,
           children: [
-            _marcacao('Tonto', _cond.tonto, (v) => _cond.tonto = v),
+            _marcacao('Tonto', _cond.tonto, (v) => _cond.tonto = v,
+                id: 'C004'),
             _marcacao('Abatido', _cond.abatido, (v) => _cond.abatido = v),
             _marcacao('Incapacitado', _cond.incapacitado,
-                (v) => _cond.incapacitado = v),
+                (v) => _cond.incapacitado = v,
+                id: 'C017'),
+            _marcacao('Moribundo', _cond.moribundo,
+                (v) => _cond.moribundo = v,
+                id: 'C020'),
           ],
         ),
       ],
@@ -145,28 +160,49 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
     );
   }
 
+  /// Condição ativa da aflição; riscada quando outra a sobrepõe.
+  List<Widget> _condicao(AflicaoSofrida a, Condicao c) {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    if (_cond.sobreposta(c)) {
+      return [
+        Text(a.texto(c),
+            style: TextStyle(
+                color: cores.onSurfaceVariant,
+                decoration: TextDecoration.lineThrough)),
+      ];
+    }
+    return [
+      Text(a.texto(c),
+          style: TextStyle(color: cores.error, fontWeight: FontWeight.w600)),
+      Text(c.espec),
+    ];
+  }
+
   Widget _aflicao(AflicaoSofrida a) {
     final String nome = a.nome.isEmpty ? 'Aflição' : a.nome;
-    final Condicao? condicao = Condicao.porNome(a.condicaoAtual);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(),
         Row(children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(nome,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700)),
-                if (a.condicaoAtual.isNotEmpty)
-                  Text(a.textoAtual,
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontWeight: FontWeight.w600)),
-                if (condicao != null) Text(condicao.resumo),
-              ],
+            child: Tooltip(
+              message: 'Editar $nome',
+              child: InkWell(
+                onTap: () => _editarAflicao(a),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(nome,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w700)),
+                      for (Condicao c in a.ativas) ..._condicao(a, c),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           IconButton(
@@ -175,18 +211,6 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
             onPressed: () => setState(() => _cond.aflicoes.remove(a)),
           ),
         ]),
-        Center(
-          child: _contador(
-            valor: '${a.grau}º grau',
-            tamanho: 20,
-            dicaMenos: 'Diminuir grau de $nome',
-            dicaMais: 'Aumentar grau de $nome',
-            menos: a.grau > 1 ? () => setState(() => a.grau--) : null,
-            mais: a.grau < AflicaoSofrida.grauMaximo
-                ? () => setState(() => a.grau++)
-                : null,
-          ),
-        ),
       ],
     );
   }
@@ -260,13 +284,10 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
     final Defesa d = (ehResistencia ? Resistencia() : Defesa()).init(mapa);
     if (d.imune) return _valor(d.nome, 'Imune');
     final int total = d.bonusTotal();
-    // Ferimentos reduzem a Resistência; Vulnerável e Indefeso, as defesas
-    // ativas (Esquiva e Aparar). Fortitude e Vontade não mudam.
-    final int atual = switch (mapa["id"]) {
-      "D004" => _cond.resistenciaAtual(total),
-      "D001" || "D002" => _cond.defesaAtivaAtual(total),
-      _ => total,
-    };
+    // Ferimentos reduzem a Resistência; as condições, as defesas listadas no
+    // campo "afeta" do catálogo.
+    final int atual = _cond.defesaAtual(
+        mapa["id"], ehResistencia ? _cond.resistenciaAtual(total) : total);
     if (atual == total) return _valor(d.nome, '$total');
     // Valor reduzido, com o valor cheio ao lado
     return _valor(d.nome, '$atual (de $total)', alerta: true);
@@ -294,21 +315,21 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
     final List<Map> vantagens = personagem.vantagens.listaVantagens;
 
     return [
-      _cartao('Defesas',
-          [for (Map d in personagem.defesas.listaDefesas) _linhaDefesa(d)]),
       _cartao('Habilidades', [
         for (Map h in personagem.habilidades.listHab) _linhaHabilidade(h),
         const Divider(),
         _valor('Iniciativa', Ofensiva.comSinal(personagem.iniciativa())),
       ]),
+      _cartao('Defesas',
+        [for (Map d in personagem.defesas.listaDefesas) _linhaDefesa(d)]),
       _cartao('Ataques', [
         if (ataques.isEmpty) const Text('Nenhum ataque na ficha.'),
-        for (Map linha in ataques)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Text(Ofensiva.resumo(linha)),
-          ),
-      ]),
+          for (Map linha in ataques)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Text(Ofensiva.resumo(linha)),
+            ),
+      ]),      
       _cartao('Perícias', [
         if (pericias.isEmpty) const Text('Nenhuma perícia comprada.'),
         for (Map p in pericias) _linhaPericia(p),
@@ -324,7 +345,8 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> contadores = [_cabecalho(), _dano(), _aflicoes()];
+    final List<Widget> cabecalho = [_cabecalho()];
+    final List<Widget> contadores = [_dano(), _aflicoes()];
     final List<Widget> sintese = _sintese();
 
     return Scaffold(
@@ -348,14 +370,14 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
             child: limites.maxWidth < 700
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [...contadores, ...sintese],
+                    children: [...cabecalho, ...sintese, ...contadores],
                   )
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Column(children: contadores)),
+                      Expanded(child: Column(children: [...cabecalho, ...sintese])),
                       const SizedBox(width: 12),
-                      Expanded(child: Column(children: sintese)),
+                      Expanded(child: Column(children: contadores)),                                          
                     ],
                   ),
           ),
@@ -365,38 +387,97 @@ class _ScreenCondicoesState extends State<ScreenCondicoes> {
   }
 }
 
-//# Popup de inclusão de uma aflição sofrida
+//# Popup de inclusão ou edição de uma aflição sofrida
 class PopUpAflicao extends StatefulWidget {
-  const PopUpAflicao({super.key});
+  final AflicaoSofrida? aflicao; // null = nova aflição
+
+  const PopUpAflicao({super.key, this.aflicao});
 
   @override
   State<PopUpAflicao> createState() => _PopUpAflicaoState();
 }
 
 class _PopUpAflicaoState extends State<PopUpAflicao> {
-  final TextEditingController _nome = TextEditingController();
-  // Condição escolhida para cada grau ('' = nenhuma)
-  final List<String> _condicoes = List.filled(AflicaoSofrida.grauMaximo, '');
-  final List<TextEditingController> _descricoes = List.generate(
-      AflicaoSofrida.grauMaximo, (_) => TextEditingController());
-  int _grau = 1;
+  late final TextEditingController _nome =
+      TextEditingController(text: widget.aflicao?.nome);
+  // IDs das condições selecionadas (cópia: cancelar não altera a aflição)
+  late final Set<String> _condicoes = {...?widget.aflicao?.condicoes};
+  // Campo livre das condições com "desc", por ID
+  late final Map<String, TextEditingController> _descricoes = {
+    for (Condicao c in Condicao.catalogo)
+      if (c.desc)
+        c.id: TextEditingController(text: widget.aflicao?.descricoes[c.id]),
+  };
 
   @override
   void dispose() {
     _nome.dispose();
-    for (TextEditingController c in _descricoes) {
+    for (TextEditingController c in _descricoes.values) {
       c.dispose();
     }
     super.dispose();
   }
 
+  Widget _botao(int grau, Condicao c) {
+    final ColorScheme cores = Theme.of(context).colorScheme;
+    final bool marcada = _condicoes.contains(c.id);
+    return Tooltip(
+      message: c.espec,
+      child: Semantics(
+        selected: marcada,
+        child: OutlinedButton(
+          key: Key('condicao$grau${c.id}'),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            backgroundColor: marcada ? cores.primary : null,
+            foregroundColor: marcada ? cores.onPrimary : cores.onSurface,
+          ),
+          onPressed: () => setState(() =>
+              marcada ? _condicoes.remove(c.id) : _condicoes.add(c.id)),
+          child: Text(c.nome),
+        ),
+      ),
+    );
+  }
+
+  /// Quadrado de um grau, com os botões das condições lado a lado.
+  Widget _quadrado(int grau) {
+    return Container(
+      key: Key('quadradoGrau$grau'),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('$grauº grau',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (Condicao c in Condicao.doGrau(grau)) _botao(grau, c),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Nova aflição'),
+      title: Text(
+          widget.aflicao == null ? 'Nova aflição' : 'Editar aflição'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 8), // espaço do rótulo flutuante
             TextField(
@@ -405,43 +486,23 @@ class _PopUpAflicaoState extends State<PopUpAflicao> {
               decoration: const InputDecoration(labelText: 'Nome ou origem'),
             ),
             const SizedBox(height: 16),
-            SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: [
-                for (int g = 1; g <= AflicaoSofrida.grauMaximo; g++)
-                  ButtonSegment(value: g, label: Text('$gº')),
-              ],
-              selected: {_grau},
-              onSelectionChanged: (s) => setState(() => _grau = s.first),
-            ),
-            for (int i = 0; i < _condicoes.length; i++) ...[
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                key: Key('aflicaoCondicao${i + 1}'),
-                initialValue: _condicoes[i],
-                isExpanded: true,
-                menuMaxHeight: 400,
-                decoration:
-                    InputDecoration(labelText: 'Condição do ${i + 1}º grau'),
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('Nenhuma')),
-                  for (Condicao c in Condicao.todas)
-                    DropdownMenuItem(value: c.nome, child: Text(c.nome)),
-                ],
-                onChanged: (v) => setState(() => _condicoes[i] = v ?? ''),
-              ),
-              if (Condicao.comDescricao.contains(_condicoes[i])) ...[
+            // Um grau embaixo do outro
+            for (int g = 1; g <= Condicao.grauMaximo; g++) ...[
+              if (g > 1) const SizedBox(height: 8),
+              _quadrado(g),
+            ],
+            for (Condicao c in Condicao.catalogo)
+              if (c.desc && _condicoes.contains(c.id)) ...[
                 const SizedBox(height: 16),
                 TextField(
-                  key: Key('aflicaoDescricao${i + 1}'),
-                  controller: _descricoes[i],
+                  key: Key('aflicaoDescricao${c.id}'),
+                  controller: _descricoes[c.id],
                   decoration: InputDecoration(
-                    labelText: '${_condicoes[i]} em quê?',
-                    hintText: 'Ex.: ataque, Percepção, um poder',
+                    labelText: '${c.nome} em quê?',
+                    hintText: 'Ex.: ataque, um poder, uma forma',
                   ),
                 ),
               ],
-            ],
           ],
         ),
       ),
@@ -452,12 +513,14 @@ class _PopUpAflicaoState extends State<PopUpAflicao> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         TextButton(
-          child: const Text('Adicionar'),
+          child: Text(widget.aflicao == null ? 'Adicionar' : 'Salvar'),
           onPressed: () => Navigator.of(context).pop(AflicaoSofrida(
             nome: _nome.text.trim(),
-            grau: _grau,
             condicoes: _condicoes,
-            descricoes: [for (TextEditingController c in _descricoes) c.text],
+            descricoes: {
+              for (var MapEntry(:key, :value) in _descricoes.entries)
+                key: value.text,
+            },
           )),
         ),
       ],
