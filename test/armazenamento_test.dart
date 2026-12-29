@@ -86,6 +86,28 @@ void main() {
     expect(arquivos(), isEmpty);
   });
 
+  test('gravações simultâneas não falham e a última prevalece', () async {
+    final List<Future<bool>> gravacoes = [];
+    for (int i = 1; i <= 20; i++) {
+      personagem.nomePersonagem = 'Versão $i';
+      gravacoes.add(Armazenamento.salvar(personagem));
+    }
+    expect(await Future.wait(gravacoes), everyElement(true));
+    expect((await Armazenamento.carregar())!["ficha"]["pesonagem"]["nome"],
+        'Versão 20');
+  });
+
+  test('uma gravação que falha não impede as seguintes', () async {
+    personagem.nomePersonagem = 'Depois da falha';
+    // Uma pasta no lugar do temporário faz a gravação falhar
+    final Directory obstaculo = Directory('${pasta.path}/ficha.json.tmp');
+    await obstaculo.create();
+    await expectLater(Armazenamento.salvar(personagem),
+        throwsA(isA<FileSystemException>()));
+    await obstaculo.delete();
+    expect(await Armazenamento.salvar(personagem), true);
+  });
+
   test('arquivo corrompido abre em branco, sem derrubar o aplicativo',
       () async {
     await File('${pasta.path}/ficha.json').writeAsString('{nao e json');

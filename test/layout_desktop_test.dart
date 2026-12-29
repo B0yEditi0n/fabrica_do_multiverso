@@ -72,7 +72,7 @@ void main() {
     'Perícias',
     'Complicações',
     'Progressão',
-    'Condições',
+    'Painel de Combate',
   ];
 
   for (final Size tamanho in const [Size(1440, 900), Size(1024, 700)]) {

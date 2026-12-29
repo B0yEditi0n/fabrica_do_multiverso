@@ -345,7 +345,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
     ('Perícias', BootstrapIcons.tools, () => const ScreenPericias()),
     ('Complicações', Icons.personal_injury, () => const ScreenComplicacoes()),
     ('Progressão', Icons.trending_up, () => const ScreenProgressao()),
-    ('Painel de Combat', BootstrapIcons.card_checklist, () => ScreenCondicoes(imagem: fileImg)),
+    ('Painel de Combate', BootstrapIcons.card_checklist, () => ScreenCondicoes(imagem: fileImg)),
   ];
 
   int _secao = 0; // 0 = Visão geral; i = _secoes[i - 1]

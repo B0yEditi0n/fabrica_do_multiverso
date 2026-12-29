@@ -26,7 +26,24 @@ class Armazenamento {
   static const String _chaveImagem = 'fabrica_multiverso_imagem';
 
   /// Pasta alternativa, usada pelos testes em disco.
-  static Directory? pastaTeste;
+  static Directory? get pastaTeste => _pastaTeste;
+  static Directory? _pastaTeste;
+  static set pastaTeste(Directory? pasta) {
+    _pastaTeste = pasta;
+    // Uma gravação interrompida pelo fim de um teste não pode travar o próximo
+    _fila = Future.value();
+  }
+
+  /// Gravações em andamento: uma por vez e na ordem em que foram pedidas,
+  /// pois todas usam os mesmos arquivos.
+  static Future<void> _fila = Future.value();
+
+  static Future<T> _enfileirar<T>(Future<T> Function() operacao) {
+    final Future<T> resultado = _fila.then((_) => operacao());
+    // A falha chega a quem pediu a gravação, mas não interrompe a fila
+    _fila = resultado.then<void>((_) {}, onError: (_) {});
+    return resultado;
+  }
 
   /// Permite exercitar o fluxo de SharedPreferences/localStorage nos testes.
   @visibleForTesting
@@ -64,10 +81,9 @@ class Armazenamento {
     if (!disponivel || _emBranco(ficha)) return false;
 
     String jsonTexto = json.encode(ficha.returnObjJson());
-    if (_usarPreferencias) {
-      return _salvarPreferencias(jsonTexto, imagem);
-    }
-    return _salvarArquivo(jsonTexto, imagem);
+    return _enfileirar(() => _usarPreferencias
+        ? _salvarPreferencias(jsonTexto, imagem)
+        : _salvarArquivo(jsonTexto, imagem));
   }
 
   static Future<bool> _salvarPreferencias(
@@ -167,6 +183,10 @@ class Armazenamento {
   static Future<void> limpar() async {
     /* Apaga a ficha guardada (usado ao começar uma ficha nova). */
     if (!disponivel) return;
+    return _enfileirar(_limpar);
+  }
+
+  static Future<void> _limpar() async {
     if (_usarPreferencias) {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.remove(_chaveFicha);
