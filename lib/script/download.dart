@@ -1,93 +1,55 @@
-import 'package:archive/archive_io.dart'; // Zip
-import 'package:path_provider/path_provider.dart';
 import 'dart:convert'; // Conversões de Tipo
 import 'dart:io';
 import 'package:flutter/services.dart';
-import 'package:archive/archive.dart';
+import 'package:archive/archive.dart'; // Zip
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:developer';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:universal_html/html.dart' as html;
 
+import 'package:fabrica_do_multiverso/script/arquivo_externo.dart';
 import 'package:fabrica_do_multiverso/script/ficha.dart';
+import 'package:fabrica_do_multiverso/script/formato_mnd.dart';
 import 'package:fabrica_do_multiverso/script/importacao/importa_poder_supremo.dart';
 
 class Download{
   Uint8List img = Uint8List(0);
   static genericDownload(fileImg) async{
-    // Pega Json e Transforma em File
-    // Criando um Zip de Saida
-    // Crie uma lista de arquivos para adicionar ao ZIP
-    // Não remover os escapes de aspas: sem eles um texto com " corrompe o JSON
-    List<int> fichaByte = utf8.encode(json.encode(personagem.returnObjJson()));
-
-    // Crie um novo arquivo ZIP
-    final archive = Archive();
-
-    // Adicione arquivos ao ZIP
-    archive.addFile(ArchiveFile('ficha.json', fichaByte.length, fichaByte));
-    archive.addFile(ArchiveFile('imagem.jpg', fileImg.length, fileImg));
-
-    // Crie o arquivo ZIP
-    final List<int> listzipData = ZipEncoder().encode(archive)!;
+    // Ficha no formato .mnd (ver formato_mnd.dart)
+    final Uint8List dados = FormatoMnd.montar(personagem.returnObjJson(), fileImg);
+    final String nome = FormatoMnd.nomeArquivo(personagem.nomePersonagem, personagem.npAtual);
 
     try {
       if(kIsWeb){
         //
         // Salvar em Platafromas na Web
         //
-
-        final blob = html.Blob([listzipData], 'application/zip');
-
-
+        final blob = html.Blob([dados], FormatoMnd.mime);
         final String url = html.Url.createObjectUrlFromBlob(blob);
         html.AnchorElement(href: url)
-        
-        ..setAttribute('download', '${personagem.nomePersonagem} NP: ${personagem.npAtual}, ${DateTime.now()}.zip')
+        ..setAttribute('download', nome)
         ..click();
 
         // Libera a URL
         html.Url.revokeObjectUrl(url);
       }else if(Platform.isAndroid){
-        //
-        // Salvar no Android: o plugin exige os bytes e ele mesmo grava o
-        // arquivo. O retorno não é um caminho gravável por File.
-        //
-
-        // Remove caracteres inválidos em nomes de arquivo
-        final String nome = personagem.nomePersonagem
-          .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
-          .trim();
-
-        await FilePicker.platform.saveFile(
-          type: FileType.custom,
-          allowedExtensions: ["zip"],
-          dialogTitle: "Salvar Aquivo de Heroi",
-          fileName: "${nome.isEmpty ? 'ficha' : nome} NP ${personagem.npAtual}.zip",
-          bytes: Uint8List.fromList(listzipData),
-        );
+        await ArquivoExterno.salvarAndroid(nome, dados);
       }else{
         //
         // Salvar em Platafromas Normais
         //
-      
-        String respostaPath = await FilePicker.platform.saveFile(
+        final String? respostaPath = await FilePicker.platform.saveFile(
           type: FileType.custom,
-          allowedExtensions: ["zip"],
-          dialogTitle: "Salvar Aquivo de Heroi",
+          allowedExtensions: [FormatoMnd.extensao],
+          dialogTitle: "Salvar Arquivo de Herói",
+          fileName: nome,
           initialDirectory: "",
           lockParentWindow: false, 
-        ) as String;
-        
-        final File file = File( // Adiciona zip caso não tenha
-          respostaPath.contains(RegExp(r'\.zip$')) || respostaPath.contains(RegExp(r'\.ZIP$'))
-            ? respostaPath
-            : "$respostaPath.zip"
         );
-        
-        await file.writeAsBytes(listzipData);
+        if (respostaPath == null) return; // cancelado
+
+        await File(FormatoMnd.comExtensao(respostaPath)).writeAsBytes(dados);
       }
     } catch (e) {
       // Type Error.
@@ -106,7 +68,11 @@ class Download{
       Ficha da Fábrica: devolve como está.
       Portfólio do Poder Supremo: converte o personagem escolhido.
     */
-    if (!PoderSupremo.reconhece(json)) return json;
+    if (!PoderSupremo.reconhece(json)) {
+      if (json["pesonagem"] is Map) return json;
+      erro = 'O arquivo não contém uma ficha da Fábrica do Multiverso.';
+      return {};
+    }
 
     String? recusa = PoderSupremo.motivoRecusa(json);
     if (recusa != null) {
@@ -131,83 +97,70 @@ class Download{
 
   Future<dynamic> uploadFicha(
       {Future<int?> Function(List<String> nomes)? escolherPersonagem}) async{
-    // Upload de Ficha: ZIP da Fábrica ou JSON (Fábrica ou Poder Supremo)
-    const List<String> extension = ["zip", "ZIP", "json", "JSON"];
-    Map jsonFicha = {};
-    
+    // Upload de Ficha: .mnd, ZIP antigo da Fábrica ou JSON (Fábrica ou Poder Supremo)
+    const List<String> extension = ["mnd", "MND", "zip", "ZIP", "json", "JSON"];
+
     try {
       //
       // Cria o Pop UP dialogo
       //
-      FilePickerResult respostaPath = await FilePicker.platform.pickFiles(
+      final FilePickerResult? resposta = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowMultiple: false,
-        //onFileLoading: (FilePickerStatus status) => ,
         allowedExtensions: extension,
-        dialogTitle: "Arquivo de Heroi",
+        dialogTitle: "Arquivo de Herói",
         initialDirectory: "",
         lockParentWindow: false, 
-      ) as FilePickerResult;        
+      );
+      if (resposta == null || resposta.files.isEmpty) return {}; // cancelado
 
       //
-      // Pega os arquivos do popup
+      // Navegadores não tem acesso a path porem carregam os bytes consigo
+      // já Plataformas leem a path e precisam coletar o byte de outra forma
       //
+      final List<int> bytes = kIsWeb
+          ? resposta.files.first.bytes!
+          : await File(resposta.files.first.path!).readAsBytes();
+      return await lerBytes(bytes, escolherPersonagem: escolherPersonagem);
+    } catch (e) {
+      erro = 'Não foi possível ler o arquivo.';
+      print(e.toString());
+      return {};
+    }
+  }
 
-      if(respostaPath.files.isNotEmpty){
-        Archive archive;
-
-        //
-        // Navegadores não tem acessoa path porem carregam os byte consido
-        // já Plataformas leam a path e precisam coletar o byte de outra forma
-        //
-
-        List<int> bytes;
-        if(!kIsWeb){
-          String pathFile = respostaPath.files.first.path as String;
-          bytes = File(pathFile).readAsBytesSync();
-        }else{
-          bytes = respostaPath.files.first.bytes!;
-        }
-
+  Future<Map> lerBytes(List<int> bytes,
+      {Future<int?> Function(List<String> nomes)? escolherPersonagem}) async {
+    /*
+      Interpreta o conteúdo de uma ficha. O tipo é definido pelo conteúdo, e
+      não pelo nome: no Android o nome do arquivo pode não estar disponível.
+      Return: Map da ficha, ou vazio (com o motivo em "erro", salvo cancelamento)
+    */
+    try {
+      Map jsonFicha = {};
+      if (!FormatoMnd.ehZip(bytes)) {
         // Arquivo JSON solto (portfólio do Poder Supremo ou ficha da Fábrica)
-        if (respostaPath.files.first.name.toLowerCase().endsWith('.json')) {
-          var json = jsonDecode(utf8.decode(bytes));
-          if (json is Map) {
-            jsonFicha = await _interpretaJson(json, escolherPersonagem);
-          }
-          return jsonFicha;
-        }
-
-        archive = ZipDecoder().decodeBytes(bytes);
-
-        
-        for (final entry in archive) {
-        if (entry.isFile && entry.name.contains(RegExp(r'\.jpg$'))) {
-          try {
-            // o Aquivo não é de Texto
-            // Upload de Imagem
+        final dynamic decodificado = jsonDecode(utf8.decode(bytes));
+        if (decodificado is Map) jsonFicha = decodificado;
+      } else {
+        for (final entry in ZipDecoder().decodeBytes(bytes)) {
+          if (!entry.isFile) continue;
+          if (entry.name.endsWith('.jpg')) {
             img = entry.content;
-          } catch (e) {
-            //
+          } else if (entry.name.endsWith('.json')) {
+            final dynamic decodificado = jsonDecode(utf8.decode(entry.content));
+            if (decodificado is Map) jsonFicha = decodificado;
           }
-        }else if (entry.isFile && entry.name.contains(RegExp(r'\.json$'))){
-          String txtFicha = utf8.decode(entry.content);
-          jsonFicha = jsonDecode(txtFicha);
-        }
-        }
-        if (jsonFicha.isNotEmpty) {
-          jsonFicha = await _interpretaJson(jsonFicha, escolherPersonagem);
         }
       }
-    } on FormatException catch (e) {
-      erro = 'Arquivo inválido: ${e.message}';
-      jsonFicha = {};
+      return await _interpretaJson(jsonFicha, escolherPersonagem);
+    } on FormatException {
+      erro = 'O arquivo não é uma ficha válida ou está corrompido.';
     } catch (e) {
-      // Type Error
+      erro = 'Não foi possível ler o arquivo.';
       print(e.toString());
     }
-
-    return( jsonFicha );
+    return {};
   }
 
 }

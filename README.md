@@ -14,6 +14,18 @@ flutter test
 flutter run
 ```
 
+## Arquivos de ficha (.mnd)
+
+"Baixar Ficha" gera um arquivo `.mnd` (Mutants and Multiverse Document): um ZIP com `mimetype`, `ficha.json` e `imagem.jpg`. O Upload também aceita as fichas antigas `.zip` e `.json`, e portfólios do Poder Supremo.
+
+| Plataforma | Como o `.mnd` é associado ao aplicativo |
+|---|---|
+| Windows | O executável de release se registra para o usuário atual ao ser aberto (`windows/runner/registro_mnd.cpp`). |
+| Linux | O executável de release copia o tipo, os ícones e o atalho para `~/.local/share` ao ser aberto (`lib/script/registro_linux.dart`, modelos em `linux/integracao`). |
+| Android | Filtros no `AndroidManifest.xml`, válidos desde a instalação. |
+
+O ícone dos arquivos é `assets/icon/arquivo_mnd.svg`.
+
 ## Deploy automático (GitHub Actions)
 
 O fluxo fica em `.github/workflows/deploy.yml` e roda a cada push em `desenvolvimento` ou `main`. Também pode ser disparado à mão na aba Actions.

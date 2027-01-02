@@ -205,9 +205,9 @@ jobs:
       - name: Nomear arquivos
         run: |
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk "dist/fabrica_do_multiverso-${{ github.ref_name }}-${{ github.run_number }}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/Fabrica do Multiverso-${{ github.ref_name }}-${{ github.run_number }}.apk"
           if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
-            cp build/app/outputs/bundle/release/app-release.aab "dist/fabrica_do_multiverso-${{ github.ref_name }}-${{ github.run_number }}.aab"
+            cp build/app/outputs/bundle/release/app-release.aab "dist/Fabrica do Multiverso-${{ github.ref_name }}-${{ github.run_number }}.aab"
           fi
 
       - uses: actions/upload-artifact@v4

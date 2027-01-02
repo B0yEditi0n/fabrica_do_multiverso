@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fabrica do Multiverso
+Comment=Fichas de Mutantes & Malfeitores 3ª edição
+Exec=@EXECUTAVEL@ %f
+Icon=fabrica_do_multiverso
+Terminal=false
+Categories=Game;RolePlaying;
+MimeType=application/x-mnd;
+StartupWMClass=fabrica_do_multiverso

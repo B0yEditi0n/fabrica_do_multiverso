@@ -1,12 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="fabrica_do_multiverso"
+        android:label="Fabrica do Multiverso"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -23,6 +23,33 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- Fichas .mnd. O Android não conhece a extensão e costuma informar
+                 o tipo genérico octet-stream, sem o nome do arquivo: por isso o
+                 aplicativo também aparece para outros arquivos desconhecidos e
+                 confere o conteúdo ao abrir. -->
+            <intent-filter android:icon="@mipmap/ic_arquivo_mnd">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="application/x-mnd"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
+            <!-- Gerenciadores que informam o caminho do arquivo -->
+            <intent-filter android:icon="@mipmap/ic_arquivo_mnd">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:host="*"/>
+                <data android:mimeType="*/*"/>
+                <data android:pathPattern=".*\\.mnd"/>
+                <data android:pathPattern=".*\\..*\\.mnd"/>
+                <data android:pathPattern=".*\\..*\\..*\\.mnd"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

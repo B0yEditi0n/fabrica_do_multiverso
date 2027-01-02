@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Ícone dos arquivos .mnd: tubo de ensaio com um líquido estranho -->
+  <defs>
+    <linearGradient id="liquido" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9dff6a"/>
+      <stop offset="0.45" stop-color="#2fd873"/>
+      <stop offset="0.75" stop-color="#7a3fd0"/>
+      <stop offset="1" stop-color="#4a148c"/>
+    </linearGradient>
+    <linearGradient id="vidro" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d8fff0" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#b9eedd" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8fd3c2" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="borda" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b98a3"/>
+      <stop offset="0.4" stop-color="#5d6b76"/>
+      <stop offset="1" stop-color="#3a464f"/>
+    </linearGradient>
+    <radialGradient id="brilho">
+      <stop offset="0" stop-color="#5dff8f" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5dff8f" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="dentro">
+      <path d="M190 92 V386 A66 66 0 0 0 322 386 V92 Z"/>
+    </clipPath>
+  </defs>
+  <circle cx="240" cy="290" r="215" fill="url(#brilho)"/>
+  <g transform="rotate(28 256 256)">
+    <path d="M176 80 V386 A80 80 0 0 0 336 386 V80 Z" fill="url(#vidro)"/>
+    <g clip-path="url(#dentro)">
+      <!-- A superfície fica quase na horizontal, apesar do tubo inclinado -->
+      <path d="M150 250 C195 245 205 190 245 192 C285 194 300 150 360 136 V480 H150 Z" fill="url(#liquido)"/>
+      <path d="M180 372 C215 325 245 405 275 358 S320 330 345 352 V372 C310 352 300 400 268 396 S215 368 180 404 Z" fill="#c9ff8a" opacity="0.75"/>
+      <circle cx="228" cy="292" r="21" fill="#eaffd0" opacity="0.9"/>
+      <circle cx="286" cy="254" r="28" fill="#eaffd0" opacity="0.9"/>
+      <circle cx="290" cy="258" r="12" fill="#4a148c"/>
+      <circle cx="276" cy="320" r="12" fill="#eaffd0" opacity="0.8"/>
+      <circle cx="240" cy="424" r="10" fill="#d9b3ff" opacity="0.9"/>
+    </g>
+    <path d="M176 80 V386 A80 80 0 0 0 336 386 V80" fill="none" stroke="#1d2b33" stroke-width="16"/>
+    <path d="M204 110 V370" stroke="#ffffff" stroke-width="13" stroke-linecap="round" opacity="0.6"/>
+    <rect x="150" y="38" width="212" height="54" rx="22" fill="url(#borda)" stroke="#1d2b33" stroke-width="14"/>
+    <rect x="216" y="58" width="80" height="13" rx="6.5" fill="#4dff88"/>
+  </g>
+  <circle cx="404" cy="330" r="20" fill="#5dea82" stroke="#1d2b33" stroke-width="10"/>
+  <circle cx="440" cy="268" r="12" fill="#a86bf0" stroke="#1d2b33" stroke-width="8"/>
+</svg>

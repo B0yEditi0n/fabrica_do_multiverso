@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-mnd">
+    <comment>Mutants and Multiverse Document</comment>
+    <comment xml:lang="pt_BR">Ficha da Fabrica do Multiverso</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="application-x-mnd"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetypeapplication/x-mnd"/>
+      </match>
+    </magic>
+    <glob pattern="*.mnd"/>
+  </mime-type>
+</mime-info>

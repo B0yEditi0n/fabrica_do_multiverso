@@ -16,6 +16,9 @@ import 'package:file_picker/file_picker.dart';
 
 // Salvamento de Arquivos
 import 'script/download.dart';
+import 'package:fabrica_do_multiverso/script/arquivo_externo.dart';
+import 'package:fabrica_do_multiverso/script/configuracao.dart';
+import 'package:fabrica_do_multiverso/script/registro_linux.dart';
 import 'package:fabrica_do_multiverso/script/armazenamento.dart';
 import 'package:fabrica_do_multiverso/script/importacao/importa_poder_supremo.dart';
 
@@ -40,9 +43,14 @@ import 'package:fabrica_do_multiverso/screens/condicoes/ScreenCondicoes.dart';
 import 'package:fabrica_do_multiverso/screens/components/logErros.dart';
 import 'package:fabrica_do_multiverso/screens/components/save_option_component.dart';
 import 'package:fabrica_do_multiverso/screens/components/layout_responsivo.dart';
+import 'package:fabrica_do_multiverso/screens/components/popup_configuracoes.dart';
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Windows/Linux: ficha .mnd aberta pelo sistema
+  ArquivoExterno.lerArgumentos(args);
+  unawaited(RegistroLinux.registrar());
+  await Configuracao.carregar();
   // Catálogos carregados antes da primeira tela
   await personagem.init();
   runApp(FabricaHerois());
@@ -51,11 +59,18 @@ void main() async {
 class FabricaHerois extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: Configuracao.tema,
+      builder: (context, tema, _) => _app(tema),
+    );
+  }
+
+  Widget _app(ThemeMode tema) {
     return MaterialApp(
-      title: 'Fabrica de Heróis',
-      theme: temaPadrao(), //(
-      //   primarySwatch: Colors.blue,
-      // ),
+      title: 'Fabrica do Multiverso',
+      theme: temaBranco(),
+      darkTheme: temaPadrao(),
+      themeMode: tema,
       home: const ScreenInicial(),
       routes: {
         '/home': (context) => const ScreenInicial(),
@@ -95,7 +110,8 @@ class _ScreenInicialState extends State<ScreenInicial> {
     super.initState();
     txtControlName.text = personagem.nomePersonagem;
     txtNP.text = personagem.np.toString();
-    _abrirUltimaFicha();
+    _abrirUltimaFicha().then((_) => _abrirArquivoExterno());
+    ArquivoExterno.aoChegar(_abrirArquivoExterno);
   }
 
   void _validaFicha() {
@@ -304,17 +320,80 @@ class _ScreenInicialState extends State<ScreenInicial> {
 
   Future<void> _upload() async {
     Download upload = Download();
-    var ficha = await upload.uploadFicha(escolherPersonagem: _escolherPersonagem);
+    final Map ficha = await upload.uploadFicha(escolherPersonagem: _escolherPersonagem);
+    await _usarFicha(upload, ficha);
+  }
+
+  // Ficha .mnd aberta pelo sistema (duplo clique ou "Abrir com")
+  Future<void> _abrirArquivoExterno() async {
+    final Download leitura = Download();
+    Map ficha = {};
+    try {
+      final Uint8List? bytes = await ArquivoExterno.pegar();
+      if (bytes == null || !mounted) return;
+      ficha = await leitura.lerBytes(bytes,
+          escolherPersonagem: _escolherPersonagem);
+    } catch (e) {
+      debugPrint('Falha ao abrir o arquivo: $e');
+      leitura.erro = 'Não foi possível ler o arquivo.';
+    }
+    if (!mounted) return;
+
+    if (ficha.isNotEmpty) {
+      // Só existe uma ficha por vez: não descarta a atual sem perguntar
+      if (!Armazenamento.emBranco(personagem) && !await _confirmarTroca(ficha)) {
+        return;
+      }
+      if (!mounted) return;
+      // As telas e popups abertos pertencem à ficha anterior
+      Navigator.of(context).popUntil((rota) => rota.isFirst);
+      await Future<void>.delayed(Duration.zero);
+    }
+    await _usarFicha(leitura, ficha);
+  }
+
+  Future<bool> _confirmarTroca(Map ficha) async {
+    String nomeOuPadrao(Object? nome) =>
+        '$nome'.trim().isEmpty ? 'Personagem sem nome' : '$nome';
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Abrir ficha'),
+            content: Text(
+                'A ficha atual ("${nomeOuPadrao(personagem.nomePersonagem)}") será substituída por "${nomeOuPadrao(ficha["pesonagem"]["nome"])}". Use "Baixar Ficha" antes se quiser guardá-la.'),
+            actions: [
+              TextButton(
+                child: const Text('Cancelar'),
+                onPressed: () => Navigator.pop(context, false),
+              ),
+              TextButton(
+                child: const Text('Substituir'),
+                onPressed: () => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<void> _usarFicha(Download upload, Map ficha) async {
     // Upload cancelado ou inválido: mantém ficha e imagem atuais
     if (ficha.isNotEmpty) {
-      personagem = Ficha();
-      await personagem.init();
-      await personagem.reInit(ficha);
-      if (upload.importadoPoderSupremo) PoderSupremo.finalizar();
-      _mostrarFicha(upload.img);
-      await _salvarLocal();
-      // A seção aberta no painel foi montada com a ficha anterior
-      if (_secao != 0) setState(() => _secao = 0);
+      final Ficha anterior = personagem;
+      try {
+        personagem = Ficha();
+        await personagem.init();
+        await personagem.reInit(ficha);
+        if (upload.importadoPoderSupremo) PoderSupremo.finalizar();
+        _mostrarFicha(upload.img);
+        await _salvarLocal();
+        // A seção aberta no painel foi montada com a ficha anterior
+        if (_secao != 0) setState(() => _secao = 0);
+      } catch (e) {
+        debugPrint('Falha ao abrir a ficha: $e');
+        personagem = anterior;
+        upload.erro = 'A ficha está incompleta ou corrompida.';
+      }
     }
     if (!mounted) return;
     if (upload.erro.isNotEmpty) {
@@ -356,6 +435,7 @@ class _ScreenInicialState extends State<ScreenInicial> {
   @override
   void dispose() {
     _autoSalvar?.cancel();
+    ArquivoExterno.aoChegar(null);
     txtControlName.dispose();
     txtNP.dispose();
     super.dispose();
@@ -506,6 +586,21 @@ class _ScreenInicialState extends State<ScreenInicial> {
                         style: TextStyle(color: cores.onSurfaceVariant)),
                   ],
                 ),
+              ),
+              // No cabeçalho para não tirar espaço das seções em telas baixas
+              IconButton(
+                tooltip: 'Configurações',
+                iconSize: 20,
+                constraints:
+                    const BoxConstraints.tightFor(width: 40, height: 40),
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(40, 40),
+                  padding: EdgeInsets.zero,
+                ),
+                icon: const Icon(BootstrapIcons.gear_fill),
+                onPressed: () => showDialog(
+                    context: context,
+                    builder: (context) => const PopupConfiguracoes()),
               ),
             ],
           ),

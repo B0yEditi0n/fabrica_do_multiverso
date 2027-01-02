@@ -64,7 +64,7 @@ class Armazenamento {
   }
 
   /// Ficha sem nome e sem nenhum ponto gasto não precisa ser guardada.
-  static bool _emBranco(Ficha ficha) {
+  static bool emBranco(Ficha ficha) {
     return ficha.nomePersonagem.trim().isEmpty &&
         ficha.complicacoes.isEmpty &&
         ficha.progressao.registros.isEmpty &&
@@ -78,7 +78,7 @@ class Armazenamento {
       Ficha em branco não é gravada (nem apaga a guardada: para isso, limpar()).
       Return: true se gravou.
     */
-    if (!disponivel || _emBranco(ficha)) return false;
+    if (!disponivel || emBranco(ficha)) return false;
 
     String jsonTexto = json.encode(ficha.returnObjJson());
     return _enfileirar(() => _usarPreferencias

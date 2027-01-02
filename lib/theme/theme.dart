@@ -17,14 +17,31 @@ const MaterialColor purpleSwatch = MaterialColor(
   },
 );
 
-ThemeData temaPadrao(){
+ThemeData temaPadrao() => _montarTema(Brightness.dark);
+
+// Tema branco, escolhido em Configurações
+ThemeData temaBranco() => _montarTema(Brightness.light);
+
+ThemeData _montarTema(Brightness brilho){
+  final bool escuro = brilho == Brightness.dark;
   return (ThemeData(
         fontFamily: 'Roboto',
         primaryColorLight: const Color.fromARGB(255, 89, 15, 216),
         primaryColorDark: const Color.fromARGB(255, 152, 97, 248),
-        brightness: Brightness.dark,
-        primarySwatch: purpleSwatch,
-        secondaryHeaderColor: const Color.fromARGB(255, 53, 53, 53),
+        brightness: brilho,
+        primarySwatch: escuro ? purpleSwatch : null,
+        colorScheme: escuro ? null : ColorScheme.fromSeed(
+          seedColor: purpleSwatch,
+          primary: purpleSwatch.shade700,
+          surface: Colors.white,
+          // Cinzas neutros: os tons gerados pela semente são rosados
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: const Color(0xFFF7F7F8),
+          surfaceContainer: const Color(0xFFF3F3F5),
+          surfaceContainerHigh: const Color(0xFFFAFAFB),
+          surfaceContainerHighest: const Color(0xFFE8E8EB),
+        ),
+        secondaryHeaderColor: escuro ? const Color.fromARGB(255, 53, 53, 53) : null,
         visualDensity: VisualDensity.adaptivePlatformDensity,
         // Área de toque mínima de 48px em qualquer plataforma
         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -65,17 +82,17 @@ ThemeData temaPadrao(){
           surfaceTintColor: Color.fromARGB(255, 89, 15, 216),
         ),
 
-        dropdownMenuTheme: const DropdownMenuThemeData(
+        dropdownMenuTheme: DropdownMenuThemeData(
           //inputDecorationTheme:
-          menuStyle: MenuStyle(
+          menuStyle: const MenuStyle(
 //            backgroundColor: Color.fromARGB(255, 89, 15, 216),
             //surfaceTintColor: purpleSwatch,
           ),
-          inputDecorationTheme: InputDecorationTheme(
+          inputDecorationTheme: const InputDecorationTheme(
             fillColor: Colors.white,
           ),
           textStyle: TextStyle(
-            color: Colors.white
+            color: escuro ? Colors.white : Colors.black87
           )
         ),
 
@@ -84,9 +101,9 @@ ThemeData temaPadrao(){
           border: OutlineInputBorder(),
           contentPadding: EdgeInsets.all(8),
         ),
-        textTheme: const TextTheme(
+        textTheme: TextTheme(
           titleLarge: TextStyle(
-            color: Color.fromARGB(255, 109, 46, 46),
+            color: escuro ? const Color.fromARGB(255, 109, 46, 46) : Colors.black87,
             fontFamily: 'Impact',
             fontSize: 20,
           ),

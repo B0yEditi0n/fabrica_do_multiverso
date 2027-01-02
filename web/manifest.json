@@ -1,6 +1,6 @@
 {
-    "name": "fabrica_do_multiverso",
-    "short_name": "fabrica_do_multiverso",
+    "name": "Fabrica do Multiverso",
+    "short_name": "Fabrica do Multiverso",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

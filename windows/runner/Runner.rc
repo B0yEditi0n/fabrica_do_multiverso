@@ -54,6 +54,9 @@ END
 // remains consistent on all systems.
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 
+// Ícone dos arquivos .mnd (usado por registro_mnd.cpp)
+IDI_MND_ICON            ICON                    "resources\\arquivo_mnd.ico"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -90,12 +93,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "fabrica_do_multiverso" "\0"
+            VALUE "FileDescription", "Fabrica do Multiverso" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "fabrica_do_multiverso" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2024 com.example. All rights reserved." "\0"
             VALUE "OriginalFilename", "fabrica_do_multiverso.exe" "\0"
-            VALUE "ProductName", "fabrica_do_multiverso" "\0"
+            VALUE "ProductName", "Fabrica do Multiverso" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

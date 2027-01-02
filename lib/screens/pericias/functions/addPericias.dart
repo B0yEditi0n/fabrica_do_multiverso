@@ -196,8 +196,8 @@ class _PopUpAddSkillState extends State<PopUpAddSkill> {
                           searchable: true,
                           checkColor: const Color.fromARGB(255, 243, 243, 243),
                           selectedColor: Theme.of(context).primaryColorDark,
-                          itemsTextStyle: const TextStyle(color: Colors.white),
-                          selectedItemsTextStyle: const TextStyle(color: Colors.white),
+                          itemsTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                          selectedItemsTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                           onConfirm: (results) {
                             setState(() {
                               // Evita Repetições ao adicionar
